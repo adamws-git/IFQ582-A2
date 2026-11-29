@@ -7,6 +7,7 @@ This is a fully developed web application by Jamie Dodd, Weny Vu and Adam Smith
 # How to use this prototype
 
 ## Structure of project
+```
 Root Folder
 ├── run.py
 ├── README.txt
@@ -20,3 +21,4 @@ Root Folder
 ├── views.py
 ├── __init__.py
 └── database.sql
+```
