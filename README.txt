@@ -1,10 +1,16 @@
-# Rapid Web Dev Assignment 2
+To start:
 
-This is a fully developed web application by Jamie Dodd, Weny Vu and Adam Smith
+Initialise database
 
----
+mysql -u root < project/database
 
-# How to use this prototype
+Make sure you are in the right directory (ifq582-test-env)
+
+python -m venv venv
+
+source venv/bin/activate
+
+python run.py
 
 ## Structure of project
 ```
