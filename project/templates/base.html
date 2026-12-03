@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+        <title>{% block title %}Library{% endblock %}</title>
+    </head>
+
+    <body>
+        <nav class="navbar navbar-expand navbar-dark bg-dark px-3">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">Practice App</a>
+            <ul class="navbar-nav ms-auto">
+            {% if session.get('userID') %}
+            <li class="nav-item">
+            <span class="navbar-text mx-3">Hi, {{ session['firstName'] }}</span>
+            </li>
+            <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('main.logout') }}">Log out</a>
+            </li>
+            {% else %}
+            <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('main.login') }}">Log in</a>
+            </li>
+            <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('main.register') }}">Register</a>
+            </li>
+            {% endif %}
+            </ul>
+        </nav>
+    </body>
+
+</html>
