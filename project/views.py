@@ -6,7 +6,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from .forms import RegisterForm, LoginForm
 from .models import get_user_by_email, create_user
 
-PUBLIC_USER_ROLE_ID = 1
+PUBLIC_USER_ROLE_ID = 4
 
 bp = Blueprint("main", __name__)
 @bp.route("/")

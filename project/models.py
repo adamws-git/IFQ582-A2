@@ -1,4 +1,4 @@
-from .. import mysql
+from . import mysql
 
 def get_user_by_email(email):
     cur = mysql.connection.cursor()
