@@ -1,0 +1,206 @@
+-- =====================================================================
+-- seed.sql: sample data for the Indigenous collections library
+--
+--   mysql -u root -p library < seed.sql
+--
+-- IDs are written out explicitly so the foreign keys and defaults
+-- point at the right rows. AUTO_INCREMENT carries on from the
+-- highest ID thereafter.
+--
+-- All seeded users have the same dev password:
+--   library-dev-2026
+-- (a Werkzeug scrypt hash, as made by generate_password_hash in views.py)
+-- =====================================================================
+
+USE library;
+
+SET @dev_hash = 'scrypt:32768:8:1$fjdKGhJLP8mDuruk$9a5f7d379aa0021718b8a3b933fbbdc9cff1d9919cb983a9c450fafe4136d75cb95e9e341f9ed658aa4e8055d555e7a21d2710bf7d0703c8c3bcb6d79120f2bc';
+
+START TRANSACTION;
+
+-- ---------------------------------------------------------------------
+-- Lookup and parent tables
+-- ---------------------------------------------------------------------
+
+INSERT INTO Role (roleID, title)
+VALUES
+    (1, 'Admin'),
+    (2, 'Elder'),
+    (3, 'Library Staff'),
+    (4, 'Public User');
+
+INSERT INTO AccessStatus (statusID, status)
+VALUES
+    (1, 'Pending review'),
+    (2, 'Public'),
+    (3, 'Restricted');
+
+INSERT INTO RequestOutcome (outcomeID, outcome)
+VALUES
+    (1, 'Pending'),
+    (2, 'Approved'),
+    (3, 'Declined');
+
+INSERT INTO Community (communityID, name, region)
+VALUES
+    (1, 'Community A', 'Central Queensland'),
+    (2, 'Community B', 'Central Queensland'),
+    (3, 'Community C', 'Far North Queensland'),
+    (4, 'Community D', 'Darling Downs South West'),
+    (5, 'Community E', 'Bundaberg Burnett'),
+    (6, 'Community F', 'Fraser Coast'),
+    (7, 'Community G', 'Fraser Coast'),
+    (8, 'Community H', 'North West Queensland'),
+    (9, 'Community I', 'Mackay Isaac Whitsunday'),
+    (10, 'Community J', 'North Queensland');
+
+INSERT INTO Collection (collectionID, title, description)
+VALUES
+    (1, 'Field Recordings', 'Audio recordings of songs, stories and language made during field trips.'),
+    (2, 'Photographic Collection', 'Photographs of people, places and events.'),
+    (3, 'Woven Objects', 'Baskets, bags and mats made from plant fibre.'),
+    (4, 'Maps and Plans', 'Hand drawn and printed maps of Country.'),
+    (5, 'Manuscripts', 'Handwritten notes, diaries and records.'),
+    (6, 'Language Materials', 'Word lists, grammars and teaching materials.'),
+    (7, 'Artefacts', 'Tools, shields and other made objects.'),
+    (8, 'Oral Histories', 'Recorded interviews about family and community history.'),
+    (9, 'Correspondence', 'Letters to and from government and mission offices.'),
+    (10, 'Educational Materials', 'Teaching resources produced with communities.');
+
+INSERT INTO CulturalProtocol (protocolID, label, description)
+VALUES
+    (1, 'Contains people who have died', 'Includes images, voices or names of people who have passed away.'),
+    (2, 'Secret or sacred', 'Contains secret or sacred knowledge that is not for public viewing.'),
+    (3, 'Women only', 'To be seen and used only by women of the community.'),
+    (4, 'Men only', 'To be seen and used only by men of the community.'),
+    (5, 'Community use only', 'Not for use outside the community.'),
+    (6, 'Not for commercial use', 'May be viewed and shared, but not used to make money.'),
+    (7, 'Attribution required', 'Credit the community whenever this item is used.'),
+    (8, 'Seasonal', 'Only to be viewed or used at certain times of year.'),
+    (9, 'Family only', 'To be seen only by the family it relates to.'),
+    (10, 'Not verified by community', 'Details have not yet been checked by the community.');
+
+-- ---------------------------------------------------------------------
+-- Users: 1, 11 to 13 Admin; 2 and 3 Library Staff; 4 to 10 Elders
+-- ---------------------------------------------------------------------
+
+INSERT INTO User (userID, roleID, firstName, lastName, traditionalName, email, password_hash)
+VALUES
+    (1, 1, 'Sarah', 'Mitchell', NULL, 'sarah.mitchell@library.example.edu.au', @dev_hash),
+    (2, 3, 'Daniel', 'Ng', NULL, 'daniel.ng@library.example.edu.au', @dev_hash),
+    (3, 3, 'Priya', 'Raman', NULL, 'priya.raman@library.example.edu.au', @dev_hash),
+    (4, 2, 'Margaret', 'Walker', '[Traditional name]', 'margaret.walker@example.com', @dev_hash),
+    (5, 2, 'Thomas', 'Bennett', NULL, 'thomas.bennett@example.com', @dev_hash),
+    (6, 2, 'Rose', 'Clarke', '[Traditional name]', 'rose.clarke@example.com', @dev_hash),
+    (7, 2, 'Henry', 'Morgan', NULL, 'henry.morgan@example.com', @dev_hash),
+    (8, 2, 'June', 'Patterson', '[Traditional name]', 'june.patterson@example.com', @dev_hash),
+    (9, 2, 'Arthur', 'Kelly', NULL, 'arthur.kelly@example.com', @dev_hash),
+    (10, 2, 'Ellen', 'Hughes', NULL, 'ellen.hughes@example.com', @dev_hash),
+    (11, 1, 'Jamie', 'Dodd', NULL, 'n12242365@qut.edu.au', @dev_hash),
+    (12, 1, 'Adam', 'Smith', NULL, 'n12926302@qut.edu.au', @dev_hash),
+    (13, 1, 'Wendy', 'Vu', NULL, 'n10801537@qut.edu.au', @dev_hash),
+    (14, 4, 'Grace', 'Turner', NULL, 'grace.turner@example.com', @dev_hash),
+    (15, 4, 'Oliver', 'Shaw', NULL, 'oliver.shaw@example.com', @dev_hash);
+
+-- ---------------------------------------------------------------------
+-- Items. statusID matches each item's decisions under the most
+-- restrictive rule. circa = TRUE replaces placeholder values like 1 January.
+-- ---------------------------------------------------------------------
+
+INSERT INTO Item (itemID, collectionID, statusID, title, description, creator, year, circa, format, image)
+VALUES
+    (1, 3, 2, 'Woven fibre basket', 'Basket hand woven from plant fibre.', 'Unknown maker', 1935, TRUE, 'Physical object', 'item001.jpg'),
+    (2, 1, 2, 'Field recording, river valley', 'Audio recording of songs and stories.', 'Recorded by J. Harris', 1962, FALSE, 'Sound recording', 'item002.jpg'),
+    (3, 1, 3, 'Ceremony recording', 'Audio recording made during a ceremony.', 'Recorded by J. Harris', 1962, FALSE, 'Sound recording', 'item003.jpg'),
+    (4, 4, 2, 'Hand drawn map of waterholes', 'Map showing waterholes and travel routes.', 'Unknown', 1951, TRUE, 'Map', 'item004.jpg'),
+    (5, 2, 1, 'Photograph, family group', 'Black and white photograph of a family group.', 'Unknown photographer', 1948, FALSE, 'Photograph', 'item005.jpg'),
+    (6, 7, 1, 'Carved wooden shield', 'Shield carved from a single piece of wood.', 'Unknown maker', 1920, TRUE, 'Physical object', 'item006.jpg'),
+    (7, 6, 2, 'Language word list', 'Handwritten list of words with English meanings.', 'Unknown', 1975, FALSE, 'Manuscript', 'item007.jpg'),
+    (8, 8, 3, 'Oral history interview', 'Interview about family history and Country.', 'Interviewed by L. Grant', 1988, FALSE, 'Sound recording', 'item008.jpg'),
+    (9, 9, 1, 'Letter to the mission superintendent', 'Letter asking for the return of personal belongings.', 'Unknown', 1939, FALSE, 'Letter', 'item009.jpg'),
+    (10, 2, 1, 'Photograph, cattle station workers', 'Photograph of stockmen at a cattle station.', 'Unknown photographer', 1955, FALSE, 'Photograph', 'item010.jpg');
+
+-- ---------------------------------------------------------------------
+-- Junction tables
+-- ---------------------------------------------------------------------
+
+INSERT INTO UserCommunity (communityID, userID)
+VALUES
+    (1, 4),
+    (1, 5),
+    (2, 5),
+    (3, 6),
+    (4, 7),
+    (5, 8),
+    (6, 8),
+    (6, 9),
+    (7, 10),
+    (8, 4);
+
+INSERT INTO ItemCommunity (itemID, communityID, relationshipType, traditionalName, communityDescription)
+VALUES
+    (1, 1, 'Custodian', '[Traditional name]', '[Community A''s account of the basket]'),
+    (1, 2, 'Associated', NULL, '[Community B''s account of the basket]'),
+    (2, 3, 'Custodian', '[Traditional name]', '[Community C''s account of the recording]'),
+    (3, 4, 'Custodian', NULL, NULL),
+    (4, 5, 'Custodian', '[Traditional name]', '[Community E''s account of the map]'),
+    (5, 5, 'Custodian', NULL, '[Community E''s account of the photograph]'),
+    (5, 6, 'Associated', NULL, NULL),
+    (6, 2, 'Custodian', NULL, NULL),
+    (7, 7, 'Custodian', '[Traditional name]', '[Community G''s account of the word list]'),
+    (8, 1, 'Custodian', NULL, NULL);
+
+INSERT INTO ItemCulturalProtocol (itemID, protocolID)
+VALUES
+    (1, 1),
+    (3, 2),
+    (3, 5),
+    (4, 6),
+    (5, 1),
+    (6, 8),
+    (7, 7),
+    (8, 3),
+    (8, 5),
+    (9, 10);
+
+-- ---------------------------------------------------------------------
+-- History tables
+-- ---------------------------------------------------------------------
+
+INSERT INTO AccessDecision (decisionID, itemID, userID, communityID, outcomeStatusID, date, notes)
+VALUES
+    (1, 1, 4, 1, 2, '2026-03-02 10:15:00', 'Approved for display.'),
+    (2, 1, 5, 2, 3, '2026-03-10 14:30:00', 'Shows a relative who has passed. Family to be consulted first.'),
+    (3, 1, 5, 2, 2, '2026-06-01 09:00:00', 'Family consent given.'),
+    (4, 2, 6, 3, 2, '2026-03-15 11:00:00', 'Happy for this to be shared.'),
+    (5, 3, 7, 4, 3, '2026-04-02 16:45:00', 'Secret or sacred. Not for public display.'),
+    (6, 4, 8, 5, 2, '2026-04-20 10:30:00', 'Approved, but not for commercial use.'),
+    (7, 5, 8, 5, 2, '2026-05-05 13:20:00', 'Approved by Community E.'),
+    (8, 6, 5, 2, 1, '2026-05-12 15:00:00', 'Need more time to find out where this came from.'),
+    (9, 7, 10, 7, 2, '2026-06-10 09:45:00', 'Approved. Please credit the community.'),
+    (10, 8, 4, 1, 3, '2026-06-18 14:10:00', 'Community use only. Women''s knowledge.');
+
+INSERT INTO COMMENT (commentID, userID, communityID, itemID, body, postedAt)
+VALUES
+    (1, 2, NULL, 1, 'This item is linked to Communities A and B. Please share any questions here before recording your decision.', '2026-02-28 09:00:00'),
+    (2, 4, 1, 1, 'We''re happy for the basket to be shown. We''d like our name for it included on the page.', '2026-03-02 10:05:00'),
+    (3, 5, 2, 1, 'The photograph shows a relative who has passed. We need to speak with family first.', '2026-03-05 16:20:00'),
+    (4, 7, 4, 3, 'This recording must not be shown publicly.', '2026-04-01 17:45:00'),
+    (5, 3, NULL, 6, 'Let us know if you need more information about where this came from.', '2026-05-13 10:30:00'),
+    (6, 5, 2, 6, 'Thanks. We''d like to know who collected it.', '2026-05-14 13:00:00'),
+    (7, 2, NULL, 5, 'Community F, this item is waiting on your review.', '2026-05-20 11:00:00'),
+    (8, 9, 6, 5, 'We''ll discuss this at our next meeting.', '2026-05-22 15:10:00'),
+    (9, 5, 2, 1, 'Family have agreed. We''ll record our decision today.', '2026-06-01 08:45:00'),
+    (10, 3, NULL, 9, 'No community is linked to this item yet. We''re researching where it came from.', '2026-06-25 09:30:00');
+
+INSERT INTO AccessRequest (requestID, itemID, userID, requestedAt, statement)
+VALUES
+    (1, 3, 7, '2026-05-12 15:00:00', 'I will get to this statement at a later date'),
+    (2, 5, 5, '2026-07-19 11:20:00', 'I will get to this statement at a later date');
+
+INSERT INTO RequestDecision (requestDecisionID, requestID, communityID, userID, outcomeID, decidedAt, notes, expiresAt)
+VALUES
+    (1, 1, 4, 14, 2, '2026-08-11 13:20:00', 'no issues', NULL),
+    (2, 2, 7, 15, 3, '2026-08-15 09:20:00', 'This request was not approved', NULL);
+
+COMMIT;
