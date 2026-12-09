@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover Indigenous collection records and follow community-led access decisions.">
+  <title>{% block title %}Indigenous collections{% endblock %} | Harbour University Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<a class="skip-link visually-hidden-focusable" href="#main-content">Skip to main content</a>
+<header class="site-header"><div class="navbar"><div class="container gap-3">
+  <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-mark" aria-hidden="true">H</span><span>Harbour University<span class="brand-caption">Library</span></span></a>
+  <nav class="d-flex flex-wrap align-items-center gap-3" aria-label="Main navigation">
+    <a href="{{ url_for('main.index') }}">Catalogue</a>
+    {% if user %}
+      <a href="{{ url_for('main.requests') }}">{% if user.roleID == 4 %}My requests{% else %}Access requests{% endif %}</a>
+      {% if user.roleID in [1,2] %}<a href="{{ url_for('main.assessments') }}">Assessments</a>{% endif %}
+      {% if user.roleID in [1,3] %}<a href="{{ url_for('main.edit_item') }}">Add item</a>{% endif %}
+      {% if user.roleID == 1 %}<a href="{{ url_for('main.users') }}">Manage users</a>{% endif %}
+      <span class="small">{{ user.firstName }} · {{ user.roleTitle }}</span>
+      <form method="post" action="{{ url_for('main.logout') }}">{{ logout_form.hidden_tag() }}{{ logout_form.submit(class_='btn btn-sm btn-outline-cobalt') }}</form>
+    {% else %}<a href="{{ url_for('main.login') }}">Log in</a><a href="{{ url_for('main.register') }}">Register</a>{% endif %}
+  </nav>
+</div></div></header>
+<main id="main-content" tabindex="-1">
+  {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}
+  <div class="container mt-3" aria-live="polite">{% for category,message in messages %}<div class="alert alert-{{ category }}" role="status">{{ message }}</div>{% endfor %}</div>
+  {% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer mt-auto"><div class="container">
+  <div class="footer-grid"><div><h2>Harbour University Library</h2><p>Indigenous knowledges and history. Community guidance determines what can be shared.</p></div>
+  <nav aria-label="Footer navigation"><h2>Explore</h2><p><a href="{{ url_for('main.index') }}">Browse the catalogue</a></p><p><a href="{{ url_for('main.requests') }}">Access requests</a></p></nav>
+  <div><h2>Viewing and reuse</h2><p>Check each item's access status and cultural conditions. Public discovery does not grant reproduction rights.</p></div></div>
+  <div class="footer-bottom">Fictional teaching library · Sample collection records · Review times displayed in AEST</div>
+</div></footer>
+</body></html>

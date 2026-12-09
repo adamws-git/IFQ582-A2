@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% from '_forms.html' import field,submit %}{% block title %}Log in{% endblock %}
+{% block content %}<div class="container py-5"><div class="auth-panel card mx-auto"><div class="card-body"><p class="eyebrow">Your library account</p><h1 class="panel-title">Log in</h1><form method="post">{{ form.hidden_tag() }}{{ field(form.email) }}{{ field(form.password) }}{{ submit(form) }}</form><p class="mt-4 mb-0">New visitor? <a href="{{ url_for('main.register') }}">Create a public account</a>.</p></div></div></div>{% endblock %}
