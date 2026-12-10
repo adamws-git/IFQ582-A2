@@ -24,11 +24,29 @@
     <section id="catalogue" class="container catalogue-section" aria-labelledby="catalogue-title">
       <div class="catalogue-titlebar d-flex flex-wrap align-items-end justify-content-between gap-3">
         <div>
-          <h2 id="catalogue-title" class="section-title mb-0">Public catalogue</h2>
+          <h2 id="catalogue-title" class="section-title mb-0">Our Collections</h2>
         </div>
-        <p class="record-count mb-0">1 sample record</p>
+        <p class="record-count mb-0">{{ count }} Collections Available</p>
       </div>
       <div class="row g-3 g-lg-4">
+<section class="container">
+  {% if collections %}
+    <div class="row g-3 g-lg-4">
+      {% for collection in collections %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="card h-100">
+            <div class="card-body">
+              <h3>{{ collection['title'] }}</h3>
+              {% if collection['description'] %}<p>{{ collection['description'] }}</p>{% endif %}
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No books found yet.</p>
+  {% endif %}
+</section>
         <div class="col-lg-8">
           <article class="card record-card h-100" aria-labelledby="record-title">
             <div class="card-body">
@@ -49,27 +67,7 @@
       </div>
     </section>
 
-{% if collections %}
-      <div class="row g-3 g-lg-4">
-        {% for item in collections %}
-          <div class="col-lg-8">
-            <article class="card record-card h-100">
-              <div class="card-body">
-                <div class="record-content">
-                  <p class="eyebrow mb-2">Collection #{{ item['collectionID'] }}</p>
-                  <h3 class="record-title">{{ item['title'] }}</h3>
-                  {% if item['description'] %}
-                    <p class="record-summary">{{ item['description'] }}</p>
-                  {% endif %}
-                </div>
-              </div>
-            </article>
-          </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p>No collections found yet.</p>
-    {% endif %}
+
   </section>
 
 

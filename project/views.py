@@ -4,14 +4,16 @@ from flask import (
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from .forms import RegisterForm, LoginForm
-from .models import get_user_by_email, create_user
+from .models import get_user_by_email, create_user, pull_collections, collection_count
 
 PUBLIC_USER_ROLE_ID = 4
 
 bp = Blueprint("main", __name__)
 @bp.route("/")
 def index():
-    return render_template("index.html")
+    collections = pull_collections()
+    count = collection_count()
+    return render_template("index.html", collections=collections, count=count)
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -44,6 +46,10 @@ def login():
             return redirect(url_for("main.index"))
         flash("Invalid email or password", "success")
     return render_template("login.html", form=form)
+
+@bp.route("/collections")
+def collections():
+    return "Collections coming soon"
 
 @bp.route("/logout")
 def logout():

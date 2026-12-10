@@ -17,17 +17,27 @@
         </a>
         <div class="header-links d-flex align-items-center">
           <nav class="nav site-nav" aria-label="Catalogue navigation">
-            <a class="nav-link" href="index.html" aria-current="page">Catalogue</a>
+            <a class="nav-link" href="{{ url_for('main.collections')}}" aria-current="page">Collections</a>
           </nav>
           <nav class="nav prototype-nav align-items-center" aria-label="Prototype screens">
-            <span class="prototype-label" aria-hidden="true">Prototype</span>
-            <a class="nav-link assessment-link" href="item-assessment.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg> Assessment preview</a>
-          </nav>
+            {% if session.get('userID') %}
+            <p class="nav prototype-nav align-items-center"></p>Hello, {{ session['firstName'] }}</p>
+            <a class="nav-link assessment-link" href="{{ url_for('main.logout') }}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>Logout</a>
+            {% else %}
+                        <a class="prototype-label" aria-hidden="true" href="{{ url_for('main.register') }}">Register</a>
+            <a class="nav-link assessment-link" href="{{ url_for('main.login') }}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>Login</a>
+            {% endif %}
+        
+        </nav>
         </div>
       </div>
     </div>
   </header>
-
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" role="alert" width="50%">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
       {% block content %}{% endblock %}
 
 

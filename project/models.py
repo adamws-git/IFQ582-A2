@@ -16,3 +16,17 @@ def create_user(roleID, firstName, lastName, traditionalName, email, password_ha
     
     mysql.connection.commit()
     cur.close()
+
+def pull_collections():
+    cur = mysql.connection.cursor()
+    cur.execute("SELECT * FROM Collection")
+    collection = cur.fetchall()
+    cur.close()
+    return collection
+
+def collection_count():
+    cur = mysql.connection.cursor()
+    cur.execute("SELECT COUNT(*) AS total FROM Collection")
+    collection_count = cur.fetchone()
+    cur.close()
+    return collection_count['total']

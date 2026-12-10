@@ -10,11 +10,11 @@
 --
 -- =====================================================================
 
-CREATE DATABASE IF NOT EXISTS library
+CREATE DATABASE IF NOT EXISTS `library`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE library;
+USE `library`;
 
 -- Turn checks off so the tables can be dropped in any order.
 SET FOREIGN_KEY_CHECKS = 0;
@@ -73,6 +73,7 @@ CREATE TABLE Collection (
   collectionID  INT UNSIGNED NOT NULL AUTO_INCREMENT,
   title         VARCHAR(100) NOT NULL,
   description   VARCHAR(255) NULL,
+  image         VARCHAR(255) NULL,
   PRIMARY KEY (collectionID)
 ) ENGINE = InnoDB;
 

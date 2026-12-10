@@ -12,7 +12,7 @@
 -- (a Werkzeug scrypt hash, as made by generate_password_hash in views.py)
 -- =====================================================================
 
-USE library;
+USE `library`;
 
 SET @dev_hash = 'scrypt:32768:8:1$fjdKGhJLP8mDuruk$9a5f7d379aa0021718b8a3b933fbbdc9cff1d9919cb983a9c450fafe4136d75cb95e9e341f9ed658aa4e8055d555e7a21d2710bf7d0703c8c3bcb6d79120f2bc';
 
@@ -56,16 +56,16 @@ VALUES
 
 INSERT INTO Collection (collectionID, title, description)
 VALUES
-    (1, 'Field Recordings', 'Audio recordings of songs, stories and language made during field trips.'),
-    (2, 'Photographic Collection', 'Photographs of people, places and events.'),
-    (3, 'Woven Objects', 'Baskets, bags and mats made from plant fibre.'),
-    (4, 'Maps and Plans', 'Hand drawn and printed maps of Country.'),
-    (5, 'Manuscripts', 'Handwritten notes, diaries and records.'),
-    (6, 'Language Materials', 'Word lists, grammars and teaching materials.'),
-    (7, 'Artefacts', 'Tools, shields and other made objects.'),
-    (8, 'Oral Histories', 'Recorded interviews about family and community history.'),
-    (9, 'Correspondence', 'Letters to and from government and mission offices.'),
-    (10, 'Educational Materials', 'Teaching resources produced with communities.');
+    (1, 'Field Recordings', 'Audio recordings of songs, stories and language made during field trips.',''),
+    (2, 'Photographic Collection', 'Photographs of people, places and events.',''),
+    (3, 'Woven Objects', 'Baskets, bags and mats made from plant fibre.',''),
+    (4, 'Maps and Plans', 'Hand drawn and printed maps of Country.',''),
+    (5, 'Manuscripts', 'Handwritten notes, diaries and records.',''),
+    (6, 'Language Materials', 'Word lists, grammars and teaching materials.',''),
+    (7, 'Artefacts', 'Tools, shields and other made objects.',''),
+    (8, 'Oral Histories', 'Recorded interviews about family and community history.',''),
+    (9, 'Correspondence', 'Letters to and from government and mission offices.',''),
+    (10, 'Educational Materials', 'Teaching resources produced with communities.','');
 
 INSERT INTO CulturalProtocol (protocolID, label, description)
 VALUES
