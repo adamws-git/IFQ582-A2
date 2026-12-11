@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% from 'components/forms.html' import csrf_field,textarea,action_button %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+{% set permissions=permissions|default({}) %}{% set actions=actions|default({}) %}{% set values=values|default({}) %}{% set errors=errors|default({}) %}{% set viewer=viewer|default({}) %}
+{% set can_view_full=permissions.get('can_view_full',item.statusID == 2) %}
+<div class="detail-masthead"><div class="container"><p><a class="text-white" href="{{ url_for('main.index') }}#catalogue">← Catalogue</a></p><p class="eyebrow kicker">{{ item.get('collectionTitle') or 'Collection' }}</p><h1 class="page-title">{{ item.title }}</h1><span class="badge state-badge">{{ {1:'Under Review',2:'Public',3:'Restricted'}.get(item.statusID,'Under Review') }}</span></div></div>
+<div class="container inner-wrap pb-5"><div class="row g-4"><div class="col-lg-7">
+{% if can_view_full %}{% include 'components/item-summary.html' %}{% else %}
+<article class="card"><div class="card-body"><h2 class="panel-title">Restricted collection record</h2><p>Detailed descriptions, cultural guidance and object images remain restricted. The relevant community reviews requests for access.</p><dl class="record-facts"><div class="fact-row"><dt>Catalogue ID</dt><dd>{{ item.itemID }}</dd></div><div class="fact-row"><dt>Collection</dt><dd>{{ item.get('collectionTitle') or 'Not recorded' }}</dd></div><div class="fact-row"><dt>Format</dt><dd>{{ item.get('format') or 'Not recorded' }}</dd></div><div class="fact-row"><dt>Associated communities</dt><dd>{% for c in item.get('communities',[]) %}{{ c.name }}{% if not loop.last %}, {% endif %}{% else %}Not recorded{% endfor %}</dd></div></dl></div></article>
+{% endif %}
+</div><div class="col-lg-5"><section class="card request-card" id="request-access"><div class="card-body"><p class="eyebrow kicker">Viewing and reuse</p><h2 class="panel-title">Access to this item</h2>
+{% if item.statusID == 3 %}<p>Explain your intended use so the relevant community can assess the request. Approval does not grant reproduction rights.</p>
+{% if permissions.get('can_request') %}
+{% set enabled=actions.get('access_request') and csrf_token is defined and not preview_mode|default(false) %}
+{% if viewer.get('display_name') %}<p class="small">Requesting as <strong>{{ viewer.display_name }}</strong>. Your signed-in account identifies your request.</p>{% endif %}
+<form method="post"{% if enabled %} action="{{ actions.access_request }}"{% endif %}>{{ csrf_field() }}
+{{ textarea('statement','Purpose of access (required)',values.get('statement',''),errors.get('access_request',{}),true,255) }}
+<p class="field-help">Maximum 255 characters. Describe how you intend to use the material.</p>{{ action_button('Send access request',enabled) }}</form>
+{% elif not viewer.get('authenticated') and links.get('login') %}<a class="btn btn-cobalt" href="{{ links.login }}">Log in to request access</a>{% else %}<p class="small">An eligible signed-in public account is required to submit a request.</p>{% endif %}
+{% elif item.statusID == 2 %}<p>This catalogue record is public. Please follow the cultural protocols and seek permission before reproduction or reuse.</p>
+{% else %}<p>The item is under review. Public access is unavailable while consultation is incomplete.</p>{% endif %}
+{% if permissions.get('can_assess') %}<hr><a class="btn btn-outline-cobalt" href="{{ url_for('main.assessment',item_id=item.itemID) }}">Open item assessment</a>{% endif %}
+</div></section></div></div></div>
+{% endblock %}

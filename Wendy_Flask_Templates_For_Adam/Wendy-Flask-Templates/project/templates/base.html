@@ -1,0 +1,35 @@
+{% from 'components/forms.html' import csrf_field %}
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Indigenous collections, cultural guidance and community-led access review.">
+  <title>{% block title %}Indigenous collections{% endblock %} | Harbour University Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+{% set viewer = viewer|default({}) %}{% set links = links|default({}) %}
+<a class="skip-link visually-hidden-focusable" href="#main-content">Skip to main content</a>
+<header class="site-header"><div class="navbar"><div class="container gap-3">
+  <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-mark" aria-hidden="true">H</span><span>Harbour University<span class="brand-caption">Library</span></span></a>
+  <nav class="d-flex flex-wrap align-items-center gap-3" aria-label="Main navigation">
+    <a href="{{ url_for('main.index') }}">Catalogue</a>
+    {% if links.get('requests') %}<a href="{{ links.requests }}">Access requests</a>{% endif %}
+    {% if viewer.get('can_assess') and links.get('assessments') %}<a href="{{ links.assessments }}">Assessments</a>{% endif %}
+    {% if viewer.get('display_name') %}<span class="small">{{ viewer.display_name }}{% if viewer.get('role') %} · {{ viewer.role }}{% endif %}</span>{% endif %}
+    {% if viewer.get('authenticated') and links.get('logout') %}<form method="post" action="{{ links.logout }}">{{ csrf_field() }}<button class="btn btn-outline-cobalt" type="submit"{% if csrf_token is not defined or preview_mode|default(false) %} disabled{% endif %}>Log out</button></form>{% endif %}
+    {% if not viewer.get('authenticated') %}{% if links.get('login') %}<a href="{{ links.login }}">Log in</a>{% endif %}{% if links.get('register') %}<a href="{{ links.register }}">Register</a>{% endif %}{% endif %}
+  </nav>
+</div></div></header>
+<main id="main-content" tabindex="-1">
+  {% if preview_mode|default(false) %}<div class="container mt-3"><div class="alert alert-info mb-0" role="status"><strong>Design preview.</strong> Fictional sample records; all submissions are disabled.</div></div>{% endif %}
+  {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="container mt-3" aria-live="polite">{% for category,message in messages %}<div class="alert alert-{{ category if category in ['success','warning','danger','info','primary'] else 'info' }}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer mt-auto"><div class="container"><div class="footer-grid">
+  <div><h2>Harbour University Library</h2><p>Explore Indigenous knowledges and history through catalogue records shaped by community guidance.</p></div>
+  <nav aria-label="Footer navigation"><h2>Explore the collections</h2><p><a href="{{ url_for('main.index') }}#catalogue">Browse catalogue records</a></p>{% if links.get('requests') %}<p><a href="{{ links.requests }}">Access requests</a></p>{% endif %}</nav>
+  <div><h2>Access and reuse</h2><p>Read the cultural and access conditions before requesting material. Access approval does not grant reproduction rights.</p></div>
+</div><div class="footer-bottom">Harbour University Library · Fictional teaching library</div></div></footer>
+</body></html>

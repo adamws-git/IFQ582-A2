@@ -1,0 +1,10 @@
+{# These macros display backend validation results; they do not validate or save in Python. #}
+{% macro csrf_field() %}{% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}{% endmacro %}
+{% macro field_errors(name, errors) %}{% if errors.get(name) %}<div id="{{ name }}-errors" class="invalid-feedback d-block" role="alert">{% for message in errors[name] %}<p class="mb-1">{{ message }}</p>{% endfor %}</div>{% endif %}{% endmacro %}
+{% macro text_input(name,label,value='',errors={},required=false,maxlength=255,type='text') %}
+<div class="mb-3"><label class="form-label" for="{{ name }}">{{ label }}</label><input class="form-control{% if errors.get(name) %} is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value if value is not none else '' }}" maxlength="{{ maxlength }}"{% if required %} required{% endif %}{% if errors.get(name) %} aria-invalid="true" aria-describedby="{{ name }}-errors"{% endif %}>{{ field_errors(name,errors) }}</div>
+{% endmacro %}
+{% macro textarea(name,label,value='',errors={},required=false,maxlength=5000,rows=3) %}
+<div class="mb-3"><label class="form-label" for="{{ name }}">{{ label }}</label><textarea class="form-control{% if errors.get(name) %} is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" rows="{{ rows }}" maxlength="{{ maxlength }}"{% if required %} required{% endif %}{% if errors.get(name) %} aria-invalid="true" aria-describedby="{{ name }}-errors"{% endif %}>{{ value if value is not none else '' }}</textarea>{{ field_errors(name,errors) }}</div>
+{% endmacro %}
+{% macro action_button(label,enabled) %}<button class="btn btn-cobalt" type="submit"{% if not enabled %} disabled{% endif %}>{{ label }}</button>{% if not enabled %}<p class="field-help mb-0 mt-2">Submissions are currently unavailable.</p>{% endif %}{% endmacro %}
