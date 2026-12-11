@@ -51,6 +51,10 @@ def login():
 def collections():
     return "Collections coming soon"
 
+@bp.route("/item")
+def item():
+    return "Item coming soon"
+
 @bp.route("/logout")
 def logout():
     session.clear()
