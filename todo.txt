@@ -1,0 +1,13 @@
+To do list
+--
+
+Collection page template (pulls from database) - Wendy
+
+
+Item page (view item, pulls from database) - Adam
+
+Item assessment page - Jamie
+    - handle decisions
+    - comment log
+
+User access functionality - TBC
