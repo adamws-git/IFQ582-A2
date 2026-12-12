@@ -1,2 +1,7 @@
 venv/
 requirments.txt
+
+# Generated Python and macOS files
+__pycache__/
+*.py[cod]
+.DS_Store
