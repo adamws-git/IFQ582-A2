@@ -26,6 +26,7 @@ DROP TABLE IF EXISTS AccessDecision;
 DROP TABLE IF EXISTS ItemCulturalProtocol;
 DROP TABLE IF EXISTS ItemCommunity;
 DROP TABLE IF EXISTS UserCommunity;
+DROP TABLE IF EXISTS UserRole;
 DROP TABLE IF EXISTS Item;
 DROP TABLE IF EXISTS User;
 DROP TABLE IF EXISTS CulturalProtocol;
@@ -90,17 +91,13 @@ CREATE TABLE CulturalProtocol (
 
 CREATE TABLE User (
   userID           INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  roleID           INT UNSIGNED NOT NULL,
   firstName        VARCHAR(100) NOT NULL,
   lastName         VARCHAR(100) NOT NULL,
   traditionalName  VARCHAR(100) NULL,
   email            VARCHAR(100) NULL,
   password_hash    VARCHAR(255) NOT NULL,
   PRIMARY KEY (userID),
-  CONSTRAINT uq_user_email UNIQUE (email),
-  CONSTRAINT fk_user_role FOREIGN KEY (roleID)
-    REFERENCES Role (roleID)
-    ON UPDATE CASCADE ON DELETE RESTRICT
+  CONSTRAINT uq_user_email UNIQUE (email)
 ) ENGINE = InnoDB;
 
 -- All new items start as PendingReview (statusID 1, seeded in seed.sql).
@@ -128,6 +125,18 @@ CREATE TABLE Item (
 -- ---------------------------------------------------------------------
 -- 3. Junction tables (composite primary keys)
 -- ---------------------------------------------------------------------
+
+CREATE TABLE UserRole (
+  userID  INT UNSIGNED NOT NULL,
+  roleID  INT UNSIGNED NOT NULL,
+  PRIMARY KEY (userID, roleID),
+  CONSTRAINT fk_userrole_user FOREIGN KEY (userID)
+    REFERENCES User (userID)
+    ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_userrole_role FOREIGN KEY (roleID)
+    REFERENCES Role (roleID)
+    ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE = InnoDB;
 
 CREATE TABLE UserCommunity (
   communityID  INT UNSIGNED NOT NULL,

@@ -56,16 +56,16 @@ VALUES
 
 INSERT INTO Collection (collectionID, title, description)
 VALUES
-    (1, 'Field Recordings', 'Audio recordings of songs, stories and language made during field trips.',''),
-    (2, 'Photographic Collection', 'Photographs of people, places and events.',''),
-    (3, 'Woven Objects', 'Baskets, bags and mats made from plant fibre.',''),
-    (4, 'Maps and Plans', 'Hand drawn and printed maps of Country.',''),
-    (5, 'Manuscripts', 'Handwritten notes, diaries and records.',''),
-    (6, 'Language Materials', 'Word lists, grammars and teaching materials.',''),
-    (7, 'Artefacts', 'Tools, shields and other made objects.',''),
-    (8, 'Oral Histories', 'Recorded interviews about family and community history.',''),
-    (9, 'Correspondence', 'Letters to and from government and mission offices.',''),
-    (10, 'Educational Materials', 'Teaching resources produced with communities.','');
+    (1, 'Field Recordings', 'Audio recordings of songs, stories and language made during field trips.'),
+    (2, 'Photographic Collection', 'Photographs of people, places and events.'),
+    (3, 'Woven Objects', 'Baskets, bags and mats made from plant fibre.'),
+    (4, 'Maps and Plans', 'Hand drawn and printed maps of Country.'),
+    (5, 'Manuscripts', 'Handwritten notes, diaries and records.'),
+    (6, 'Language Materials', 'Word lists, grammars and teaching materials.'),
+    (7, 'Artefacts', 'Tools, shields and other made objects.'),
+    (8, 'Oral Histories', 'Recorded interviews about family and community history.'),
+    (9, 'Correspondence', 'Letters to and from government and mission offices.'),
+    (10, 'Educational Materials', 'Teaching resources produced with communities.');
 
 INSERT INTO CulturalProtocol (protocolID, label, description)
 VALUES
@@ -84,23 +84,23 @@ VALUES
 -- Users: 1, 11 to 13 Admin; 2 and 3 Library Staff; 4 to 10 Elders
 -- ---------------------------------------------------------------------
 
-INSERT INTO User (userID, roleID, firstName, lastName, traditionalName, email, password_hash)
+INSERT INTO User (userID, firstName, lastName, traditionalName, email, password_hash)
 VALUES
-    (1, 1, 'Sarah', 'Mitchell', NULL, 'sarah.mitchell@library.example.edu.au', @dev_hash),
-    (2, 3, 'Daniel', 'Ng', NULL, 'daniel.ng@library.example.edu.au', @dev_hash),
-    (3, 3, 'Priya', 'Raman', NULL, 'priya.raman@library.example.edu.au', @dev_hash),
-    (4, 2, 'Margaret', 'Walker', '[Traditional name]', 'margaret.walker@example.com', @dev_hash),
-    (5, 2, 'Thomas', 'Bennett', NULL, 'thomas.bennett@example.com', @dev_hash),
-    (6, 2, 'Rose', 'Clarke', '[Traditional name]', 'rose.clarke@example.com', @dev_hash),
-    (7, 2, 'Henry', 'Morgan', NULL, 'henry.morgan@example.com', @dev_hash),
-    (8, 2, 'June', 'Patterson', '[Traditional name]', 'june.patterson@example.com', @dev_hash),
-    (9, 2, 'Arthur', 'Kelly', NULL, 'arthur.kelly@example.com', @dev_hash),
-    (10, 2, 'Ellen', 'Hughes', NULL, 'ellen.hughes@example.com', @dev_hash),
-    (11, 1, 'Jamie', 'Dodd', NULL, 'n12242365@qut.edu.au', @dev_hash),
-    (12, 1, 'Adam', 'Smith', NULL, 'n12926302@qut.edu.au', @dev_hash),
-    (13, 1, 'Wendy', 'Vu', NULL, 'n10801537@qut.edu.au', @dev_hash),
-    (14, 4, 'Grace', 'Turner', NULL, 'grace.turner@example.com', @dev_hash),
-    (15, 4, 'Oliver', 'Shaw', NULL, 'oliver.shaw@example.com', @dev_hash);
+    (1, 'Sarah', 'Mitchell', NULL, 'sarah.mitchell@library.example.edu.au', @dev_hash),
+    (2, 'Daniel', 'Ng', NULL, 'daniel.ng@library.example.edu.au', @dev_hash),
+    (3, 'Priya', 'Raman', NULL, 'priya.raman@library.example.edu.au', @dev_hash),
+    (4, 'Margaret', 'Walker', '[Traditional name]', 'margaret.walker@example.com', @dev_hash),
+    (5, 'Thomas', 'Bennett', NULL, 'thomas.bennett@example.com', @dev_hash),
+    (6, 'Rose', 'Clarke', '[Traditional name]', 'rose.clarke@example.com', @dev_hash),
+    (7, 'Henry', 'Morgan', NULL, 'henry.morgan@example.com', @dev_hash),
+    (8, 'June', 'Patterson', '[Traditional name]', 'june.patterson@example.com', @dev_hash),
+    (9, 'Arthur', 'Kelly', NULL, 'arthur.kelly@example.com', @dev_hash),
+    (10, 'Ellen', 'Hughes', NULL, 'ellen.hughes@example.com', @dev_hash),
+    (11, 'Jamie', 'Dodd', NULL, 'n12242365@qut.edu.au', @dev_hash),
+    (12, 'Adam', 'Smith', NULL, 'n12926302@qut.edu.au', @dev_hash),
+    (13, 'Wendy', 'Vu', NULL, 'n10801537@qut.edu.au', @dev_hash),
+    (14, 'Grace', 'Turner', NULL, 'grace.turner@example.com', @dev_hash),
+    (15, 'Oliver', 'Shaw', NULL, 'oliver.shaw@example.com', @dev_hash);
 
 -- ---------------------------------------------------------------------
 -- Items. statusID matches each item's decisions under the most
@@ -124,6 +124,26 @@ VALUES
 -- Junction tables
 -- ---------------------------------------------------------------------
 
+INSERT INTO UserRole (userID, roleID)
+VALUES
+    (1, 1),
+    (2, 3),
+    (3, 3), 
+    (3, 2),
+    (4, 2),
+    (5, 2),
+    (6, 2),
+    (7, 2),
+    (8, 2),
+    (9, 2),
+    (10, 2),
+    (11, 1),
+    (12, 1),
+    (13, 1),
+    (14, 4),
+    (15, 4);
+
+
 INSERT INTO UserCommunity (communityID, userID)
 VALUES
     (1, 4),
@@ -135,7 +155,8 @@ VALUES
     (6, 8),
     (6, 9),
     (7, 10),
-    (8, 4);
+    (8, 4),
+    (9, 3);
 
 INSERT INTO ItemCommunity (itemID, communityID, relationshipType, traditionalName, communityDescription)
 VALUES
@@ -180,7 +201,7 @@ VALUES
     (9, 7, 10, 7, 2, '2026-06-10 09:45:00', 'Approved. Please credit the community.'),
     (10, 8, 4, 1, 3, '2026-06-18 14:10:00', 'Community use only. Women''s knowledge.');
 
-INSERT INTO COMMENT (commentID, userID, communityID, itemID, body, postedAt)
+INSERT INTO Comment (commentID, userID, communityID, itemID, body, postedAt)
 VALUES
     (1, 2, NULL, 1, 'This item is linked to Communities A and B. Please share any questions here before recording your decision.', '2026-02-28 09:00:00'),
     (2, 4, 1, 1, 'We''re happy for the basket to be shown. We''d like our name for it included on the page.', '2026-03-02 10:05:00'),
@@ -195,12 +216,28 @@ VALUES
 
 INSERT INTO AccessRequest (requestID, itemID, userID, requestedAt, statement)
 VALUES
-    (1, 3, 7, '2026-05-12 15:00:00', 'I will get to this statement at a later date'),
-    (2, 5, 5, '2026-07-19 11:20:00', 'I will get to this statement at a later date');
+    (1,  3,  14, '2026-07-02 09:30:00', 'I''m researching songs from the river valley for my family history and would like to hear this recording.'),
+    (2,  5,  15, '2026-07-19 11:20:00', 'The family group may include my grandmother. I''d like to view the photograph to confirm.'),
+    (3,  8,  14, '2026-08-03 10:15:00', 'My mother''s family is from this area, and I would like to hear the interview as part of reconnecting with them.'),
+    (4,  6,  6,  '2026-08-12 13:40:00', 'This shield may come from our Country. Our Elders would like to compare it with objects held by our community.'),
+    (5,  9,  15, '2026-09-01 08:50:00', 'I''m researching mission records and would like to read this letter.'),
+    (6,  5,  14, '2026-09-08 16:05:00', 'I''d like to use this photograph in a published book about the region.'),
+    (7,  6,  15, '2026-10-05 09:00:00', 'I''m a woodworker and would like to study how the shield was carved.'),
+    (8,  8,  15, '2026-10-21 12:00:00', 'I''d like to hear the interview for a university research project on family histories.'),
+    (9,  10, 14, '2026-11-20 10:10:00', 'My great-grandfather worked as a stockman and may be in this photograph.'),
+    (10, 3,  9,  '2026-11-28 13:30:00', 'Our community may share songs with Community D. I''d like to hear the recording to compare.');
 
 INSERT INTO RequestDecision (requestDecisionID, requestID, communityID, userID, outcomeID, decidedAt, notes, expiresAt)
 VALUES
-    (1, 1, 4, 14, 2, '2026-08-11 13:20:00', 'no issues', NULL),
-    (2, 2, 7, 15, 3, '2026-08-15 09:20:00', 'This request was not approved', NULL);
+    (1,  1,  4, 7, 3, '2026-07-09 14:00:00', 'Secret or sacred. This recording is not available outside the community.', NULL),
+    (2,  2,  5, 8, 2, '2026-07-24 10:00:00', 'Approved for viewing in the library reading room.', '2027-01-31 23:59:59'),
+    (3,  2,  6, 9, 2, '2026-07-28 15:30:00', 'Approved. Family members may view it.', '2027-01-31 23:59:59'),
+    (4,  3,  1, 4, 2, '2026-08-20 11:00:00', 'Approved after speaking with the women''s group. In-library viewing only.', '2027-02-28 23:59:59'),
+    (5,  4,  2, 5, 2, '2026-08-18 09:15:00', 'Approved for comparison until the end of October.', '2026-10-31 23:59:59'),
+    (6,  6,  5, 8, 2, '2026-09-15 10:30:00', 'Happy for it to be viewed, but publication needs separate approval.', '2027-03-31 23:59:59'),
+    (7,  6,  6, 9, 3, '2026-09-22 14:45:00', 'Not to be published. The photograph shows people who have passed.', NULL),
+    (8,  7,  2, 5, 2, '2026-10-09 10:00:00', 'Approved for study.', '2027-04-30 23:59:59'),
+    (9,  7,  2, 5, 3, '2026-11-02 15:20:00', 'Approval withdrawn. The family has asked that the shield not be viewed until its origin is confirmed.', NULL),
+    (10, 10, 4, 7, 1, '2026-12-03 11:45:00', 'Need to consult with senior Elders before deciding.', NULL);
 
 COMMIT;
