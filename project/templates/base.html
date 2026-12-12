@@ -9,6 +9,8 @@
 
     <body>
   <header class="site-header">
+<!-- THIS IS THE NAVBAR USED ACFROSS ALL THE PAGES -->
+
     <div class="navbar">
       <div class="container">
         <a class="brand" href="index.html">
@@ -17,6 +19,7 @@
         </a>
         <div class="header-links d-flex align-items-center">
           <nav class="nav site-nav" aria-label="Catalogue navigation">
+            <a class="nav-link" href="{{ url_for('main.index')}}" aria-current="page">Home</a>
             <a class="nav-link" href="{{ url_for('main.collections')}}" aria-current="page">Collections</a>
           </nav>
           <nav class="nav prototype-nav align-items-center" aria-label="Prototype screens">

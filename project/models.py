@@ -13,7 +13,6 @@ def create_user(roleID, firstName, lastName, traditionalName, email, password_ha
         "INSERT INTO User (roleID, firstName, lastName, traditionalName, email, password_hash) VALUES (%s, %s, %s, %s, %s, %s)"
         , (roleID, firstName, lastName, traditionalName, email, password_hash),
         )
-    
     mysql.connection.commit()
     cur.close()
 
@@ -33,7 +32,23 @@ def collection_count():
 
 def get_item_by_id(itemID):
     cur = mysql.connection.cursor()
-    cur.execute("SELECT * FROM Item WHERE itemID = %s", (itemID,))
-    item = cur.fetchall()
+    cur.execute(
+        """
+        SELECT Item.*, ItemCommunity.traditionalName, ItemCommunity.communityDescription
+        FROM Item
+        JOIN ItemCommunity ON Item.ItemID = ItemCommunity.itemID
+        WHERE Item.itemID = %s
+         """,(itemID,)
+    )   
+    item = cur.fetchone()
     cur.close()
-    return item['item-selected']
+    return item
+
+def submit_access_request(itemID, userID, statement):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        "INSERT INTO AccessRequest (itemID, userID, statement) VALUES (%s, %s, %s)"
+        , (itemID, userID, statement),
+        )
+    mysql.connection.commit()
+    cur.close()
