@@ -4,7 +4,7 @@ from flask import (
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from .forms import RegisterForm, LoginForm
-from .models import get_user_by_email, create_user, pull_collections, collection_count
+from .models import get_user_by_email, create_user, pull_collections, collection_count, get_item_by_id
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -51,9 +51,9 @@ def login():
 def collections():
     return "Collections coming soon"
 
-@bp.route("/item")
-def item():
-    return "Item coming soon"
+@bp.route("/item/<int:itemID")
+def item(itemID):
+    return render_template("item.html")
 
 @bp.route("/logout")
 def logout():

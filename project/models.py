@@ -30,3 +30,10 @@ def collection_count():
     collection_count = cur.fetchone()
     cur.close()
     return collection_count['total']
+
+def get_item_by_id(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute("SELECT * FROM Item WHERE itemID = %s", (itemID,))
+    item = cur.fetchall()
+    cur.close()
+    return item['item-selected']
