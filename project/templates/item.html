@@ -16,16 +16,28 @@
               </div>
             </div>
             <div class="card-body">
-              <h2 id="about-title" class="panel-title mb-2">About this item</h2>
-              <p class="lead-copy mb-4">Poster advertising a campus exhibition.</p>
+              <h2 id="about-title" class="panel-title mb-2">{{ item.title }}</h2>
+              <p class="lead-copy mb-4">{{ item.description }}</p>
               <dl class="record-facts">
                 <div class="fact-row">
                   <dt>Catalogue ID</dt>
-                  <dd>101</dd>
+                  <dd>{{ item.itemID }}</dd>
                 </div>
                 <div class="fact-row">
-                  <dt>Provenance</dt>
-                  <dd>Donated by the fictional exhibition organisers.</dd>
+                  <dt>Creator</dt>
+                  <dd>{{ item.creator }}</dd>
+                </div>
+                <div class="fact-row">
+                  <dt>Year</dt>
+                  <dd>{{ item.year }}</dd>
+                </div>
+                <div class="fact-row">
+                  <dt>Format</dt>
+                  <dd>{{ item.format }}</dd>
+                </div>
+                <div class="fact-row">
+                  <dt>Community</dt>
+                  <dd>{{ item.traditionalName }}</dd>
                 </div>
                 <div id="access" class="fact-row">
                   <dt>Access conditions</dt>
@@ -47,26 +59,28 @@
           <section id="request-viewing" class="card request-card" aria-labelledby="request-title">
             <div class="card-body">
               <span class="panel-icon mb-3"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5h2m4 0h2"/></svg></span>
-              <h2 id="request-title" class="panel-title mb-2">Request a viewing</h2>
-              <p class="text-muted-custom mb-3" id="request-help">Library staff will email you to arrange an appointment. Authorised staff use your contact details to respond to your request.</p>
-
-              <!-- The dialog method prevents a network submission in this standalone preview. -->
-              <form method="dialog" aria-labelledby="request-title" aria-describedby="request-help request-preview-note">
-                <div class="mb-3">
-                  <label for="requester-name" class="form-label">Full name <span class="fw-normal text-muted-custom">(required)</span></label>
-                  <input id="requester-name" class="form-control" name="requester_name" type="text" autocomplete="name" required>
-                </div>
-                <div class="mb-3">
-                  <label for="requester-email" class="form-label">Email <span class="fw-normal text-muted-custom">(required)</span></label>
-                  <input id="requester-email" class="form-control" name="requester_email" type="email" autocomplete="email" required>
-                </div>
-                <div class="mb-3">
-                  <label for="preferred-date" class="form-label">Preferred date <span class="fw-normal text-muted-custom">(optional)</span></label>
-                  <input id="preferred-date" class="form-control" name="preferred_date" type="date">
-                </div>
-                <button class="btn btn-cobalt w-100" type="button" aria-describedby="request-preview-note">Send viewing request <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
-                <p class="form-text mb-0" id="request-preview-note">Preview only. Entries stay on this page.</p>
+              <h2 id="request-title" class="panel-title mb-2">Request access</h2>
+              <p class="text-muted-custom mb-3" id="request-help">If you wish to view this item, request access using the form below.</p>
+              {% if session.get('userID') %}
+              <form method="post"
+                    action="{{ url_for('main.item', itemID=item.itemID) }}"
+                    aria-labelledby="request-title"
+                    aria-describedby="request-help"
+                    novalidate>
+                {{ form.hidden_tag() }}
+                <label for="statement">
+                  {{ form.statement.label.text }} <span>(required)</span>
+                </label>
+                {{ form.statement(class="input", rows=4, maxlength=255) }}
+                {% for e in form.statement.errors %}
+                  <p class="error">{{ e }}</p>
+                {% endfor %}
+                {{ form.submit(class="btn-primary") }}
               </form>
+              {% else %}
+              <p><a href="{{ url_for('main.login') }}">Log in</a> to request access.</p>
+              {% endif %}
+            </form>
               <hr class="form-divider">
               <details class="receipt-preview">
                 <summary>Preview request acknowledgement</summary>
