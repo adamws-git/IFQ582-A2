@@ -38,6 +38,5 @@ class LoginForm(FlaskForm):
     Submit = SubmitField("Log In")
 
 class AccessRequest(FlaskForm):
-    email = StringField("Email", validators=[DataRequired()])
-    statement = TextAreaField("Reason(s)", validators=[DataRequired()])
+    statement = TextAreaField("Reason(s)", validators=[DataRequired(), Length(max=255)])
     submit = SubmitField("Request Access")
