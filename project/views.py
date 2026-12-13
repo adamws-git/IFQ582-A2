@@ -49,7 +49,11 @@ def login():
 
 @bp.route("/collections")
 def collections():
-    return "Collections coming soon"
+    collection_data = pull_collections()
+    return render_template(
+        "collection.html",
+        collections=collection_data
+    )
 
 @bp.route("/item/<int:itemID>", methods=["GET", "POST"])
 def item(itemID):
