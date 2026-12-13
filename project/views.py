@@ -51,7 +51,7 @@ def login():
 def collections():
     collection_data = pull_collections()
     return render_template(
-        "collection.html",
+        "collections.html",
         collections=collection_data
     )
 
