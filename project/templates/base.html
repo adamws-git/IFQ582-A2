@@ -9,6 +9,8 @@
 
     <body>
   <header class="site-header">
+<!-- THIS IS THE NAVBAR USED ACFROSS ALL THE PAGES -->
+
     <div class="navbar">
       <div class="container">
         <a class="brand" href="index.html">
@@ -17,6 +19,7 @@
         </a>
         <div class="header-links d-flex align-items-center">
           <nav class="nav site-nav" aria-label="Catalogue navigation">
+            <a class="nav-link" href="{{ url_for('main.index')}}" aria-current="page">Home</a>
             <a class="nav-link" href="{{ url_for('main.collections')}}" aria-current="page">Collections</a>
           </nav>
           <nav class="nav prototype-nav align-items-center" aria-label="Prototype screens">
@@ -40,5 +43,15 @@
 {% endwith %}
       {% block content %}{% endblock %}
 
+      
+  <footer class="site-footer mt-auto">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <a class="brand" href="index.html">
+          <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c-2.8-2.2-5.3-2.8-9-2.2V4.9c3.7-.6 6.2 0 9 2.2 2.8-2.2 5.3-2.8 9-2.2v13.9c-3.7-.6-6.2 0-9 2.2Zm0 0V7.1"/></svg></span>
+          <span>Harbour University<span class="brand-caption">Library</span></span>
+        </a>
+      <p class="mb-0">IFQ582 static prototype <span aria-hidden="true">·</span> Fictional sample records</p>
+    </div>
+  </footer>
 
 </html>

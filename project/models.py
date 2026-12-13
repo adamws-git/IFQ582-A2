@@ -59,3 +59,26 @@ def collection_count():
     collection_count = cur.fetchone()
     cur.close()
     return collection_count['total']
+
+def get_item_by_id(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT Item.*, ItemCommunity.traditionalName, ItemCommunity.communityDescription
+        FROM Item
+        JOIN ItemCommunity ON Item.ItemID = ItemCommunity.itemID
+        WHERE Item.itemID = %s
+         """,(itemID,)
+    )   
+    item = cur.fetchone()
+    cur.close()
+    return item
+
+def submit_access_request(itemID, userID, statement):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        "INSERT INTO AccessRequest (itemID, userID, statement) VALUES (%s, %s, %s)"
+        , (itemID, userID, statement),
+        )
+    mysql.connection.commit()
+    cur.close()

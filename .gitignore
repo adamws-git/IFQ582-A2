@@ -1,2 +1,3 @@
 venv/
-requirments.txt__pycache__/
+requirments.txt
+project/__pycache__/

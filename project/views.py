@@ -1,11 +1,12 @@
+from functools import wraps
+
 from flask import ( 
-    Blueprint, render_template, redirect, url_for, flash, session 
+    Blueprint, render_template, redirect, url_for, flash, session, abort
     )
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from functools import wraps
-from .forms import RegisterForm, LoginForm
-from .models import get_user_by_email, get_user_roles, create_user, pull_collections, collection_count
+from .forms import RegisterForm, LoginForm, AccessRequest
+from .models import get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, get_item_by_id, submit_access_request
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -46,7 +47,7 @@ def login():
             session["firstName"] = user["firstName"]
             flash("Welcome back, " + user["firstName"] + "!", "success")
             return redirect(url_for("main.index"))
-        flash("Invalid email or password", "warning")
+        flash("Invalid email or password", "error")
     return render_template("login.html", form=form)
 
 def role_required(*allowed):
@@ -69,9 +70,33 @@ def manage_users():
 def collections():
     return "Collections coming soon"
 
-@bp.route("/item")
-def item():
-    return "Item coming soon"
+@bp.route("/item/<int:itemID>", methods=["GET", "POST"])
+def item(itemID):
+
+    item = get_item_by_id(itemID)
+
+    # if the item does not exist, then return a 404
+    if item is None: 
+        abort(404) 
+
+    # this builds the form functionality
+
+    form = AccessRequest()
+
+    if form.validate_on_submit():
+        if "userID" not in session:
+            flash("Please log in to request access.", "info")
+            return redirect(url_for("main.login"))
+
+        submit_access_request(
+            itemID,
+            session["userID"],
+            form.statement.data.strip()
+        )
+        flash("Your access request has been submitted", "success")
+        return(redirect(url_for("main.item", itemID=itemID)))
+    
+    return render_template("item.html", item=item, form=form)
 
 @bp.route("/logout")
 def logout():

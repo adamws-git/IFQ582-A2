@@ -1,10 +1,10 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField
+from wtforms import StringField, PasswordField, SubmitField, TextAreaField
 from wtforms.validators import (
 DataRequired, Email, Length, EqualTo, ValidationError, Optional
 )
 
-from .models import get_user_by_email
+from .models import get_user_by_email, submit_access_request
 
 class RegisterForm(FlaskForm):
     firstName = StringField(
@@ -36,3 +36,7 @@ class LoginForm(FlaskForm):
     email = StringField("Email", validators=[DataRequired()])
     password = PasswordField("Password", validators=[DataRequired()])
     Submit = SubmitField("Log In")
+
+class AccessRequest(FlaskForm):
+    statement = TextAreaField("Reason(s)", validators=[DataRequired(), Length(max=255)])
+    submit = SubmitField("Request Access")

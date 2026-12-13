@@ -11,3 +11,4 @@ Item assessment page - Jamie
     - comment log
 
 User access functionality - TBC
+    - needs an admin page to manager user roles, otherwise public users will tick themselves as admins!

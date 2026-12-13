@@ -1,8 +1,5 @@
 {% extends "base.html" %}
 
-<!-- PLEASE NOTE NOTHING IS VISIBLE YET AS I NEED TO BUILD OUT THE BASE.HTML -->
-
-
   {% block content %}
   <a class="skip-link visually-hidden-focusable" href="#main-content">Skip to main content</a>
   <main id="main-content" class="home-main" tabindex="-1">
@@ -38,13 +35,17 @@
             <div class="card-body">
               <h3>{{ collection['title'] }}</h3>
               {% if collection['description'] %}<p>{{ collection['description'] }}</p>{% endif %}
+
+              <!-- CHECKING TO SEE IF THIS WORKS FOR ITEM - IN FINAL WILL POINT TO COLLECTION, AND THEN ITEM FROM THERE -->
+
+              <a href="{{ url_for('main.item', itemID=1) }}">View collection</a>
             </div>
           </article>
         </div>
       {% endfor %}
     </div>
   {% else %}
-    <p>No books found yet.</p>
+    <p>No collections found in database.</p>
   {% endif %}
 </section>
         <div class="col-lg-8">
@@ -68,19 +69,8 @@
     </section>
 
 
-  </section>
-
-
   </main>
-  <footer class="site-footer mt-auto">
-    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <a class="brand" href="index.html">
-          <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c-2.8-2.2-5.3-2.8-9-2.2V4.9c3.7-.6 6.2 0 9 2.2 2.8-2.2 5.3-2.8 9-2.2v13.9c-3.7-.6-6.2 0-9 2.2Zm0 0V7.1"/></svg></span>
-          <span>Harbour University<span class="brand-caption">Library</span></span>
-        </a>
-      <p class="mb-0">IFQ582 static prototype <span aria-hidden="true">·</span> Fictional sample records</p>
-    </div>
-  </footer>
+
   {% endblock %}
 </html>
 
