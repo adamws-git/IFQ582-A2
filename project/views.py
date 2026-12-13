@@ -3,8 +3,9 @@ from flask import (
     )
 from werkzeug.security import generate_password_hash, check_password_hash
 
+from functools import wraps
 from .forms import RegisterForm, LoginForm
-from .models import get_user_by_email, create_user, pull_collections, collection_count
+from .models import get_user_by_email, get_user_roles, create_user, pull_collections, collection_count
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -40,12 +41,29 @@ def login():
         if user and check_password_hash(user["password_hash"], form.password.data):
             session.clear()
             session["userID"] = user["userID"]
+            session["roles"] = get_user_roles(user["userID"])
             session["email"] = user["email"]
             session["firstName"] = user["firstName"]
             flash("Welcome back, " + user["firstName"] + "!", "success")
             return redirect(url_for("main.index"))
-        flash("Invalid email or password", "success")
+        flash("Invalid email or password", "warning")
     return render_template("login.html", form=form)
+
+def role_required(*allowed):
+    def decorator(view):
+        @wraps(view)
+        def wrapped_view(*args, **kwargs):
+            if not set(session.get("roles", [])) & set(allowed):
+                flash("Sorry, you do not have permission to access this page.", "warning")
+                return redirect(url_for("main.index"))
+            return view(*args, **kwargs)
+        return wrapped_view
+    return decorator
+
+@bp.route("/admin/users")
+@role_required("Admin")
+def manage_users():
+    return "User management coming soon"
 
 @bp.route("/collections")
 def collections():
