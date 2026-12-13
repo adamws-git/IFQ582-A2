@@ -1,1 +1,32 @@
-{% extends base.html %}
+{% extends "base.html" %}
+
+{% block title %}Collections | Harbour University Library{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+  <h1 class="mb-3">Explore our collections</h1>
+  <p class="mb-4">
+    Browse collections of Indigenous knowledges and history.
+    Access to individual items follows community guidance.
+  </p>
+
+  <div class="row g-4">
+    {% for collection in collections %}
+    <div class="col-12 col-md-6 col-lg-4">
+      <article class="card h-100">
+        <div class="card-body">
+          <h2 class="h4 card-title">{{ collection.title }}</h2>
+          <p class="card-text">
+            {{ collection.description or "A description is not yet available." }}
+          </p>
+        </div>
+      </article>
+    </div>
+    {% else %}
+    <div class="col-12">
+      <p role="status">No collections are currently available.</p>
+    </div>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}
