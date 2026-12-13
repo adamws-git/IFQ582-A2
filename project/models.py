@@ -30,6 +30,33 @@ def collection_count():
     cur.close()
     return collection_count['total']
 
+def get_collection_by_id(collectionID):
+    cur = mysql.connection.cursor()
+    try:
+        cur.execute(
+            "SELECT collectionID, title, description, image FROM Collection WHERE collectionID = %s",
+            (collectionID,),
+        )
+        return cur.fetchone()
+    finally:
+        cur.close()
+
+def get_public_items_by_collection(collectionID):
+    cur = mysql.connection.cursor()
+    try:
+        cur.execute(
+            """
+            SELECT itemID, title, description, creator, year, circa, format
+            FROM Item
+            WHERE collectionID = %s AND statusID = %s
+            ORDER BY title, itemID
+            """,
+            (collectionID, 2),
+        )
+        return cur.fetchall()
+    finally:
+        cur.close()
+
 def get_item_by_id(itemID):
     cur = mysql.connection.cursor()
     cur.execute(
