@@ -5,6 +5,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from .forms import RegisterForm, LoginForm, AccessRequest
 from .models import get_user_by_email, create_user, pull_collections, collection_count, get_item_by_id, submit_access_request
+from .models import get_collection_by_id, get_public_items_by_collection
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -54,6 +55,14 @@ def collections():
         "collections.html",
         collections=collection_data
     )
+
+@bp.route("/collections/<int:collectionID>")
+def collection_items(collectionID):
+    collection = get_collection_by_id(collectionID)
+    if collection is None:
+        abort(404)
+    items = get_public_items_by_collection(collectionID)
+    return render_template("collection-items.html", collection=collection, items=items)
 
 @bp.route("/item/<int:itemID>", methods=["GET", "POST"])
 def item(itemID):
