@@ -8,12 +8,14 @@
     </head>
 
     <body class="d-flex flex-column min-vh-100">
-  <header class="site-header">
+  
+
 <!-- THIS IS THE NAVBAR USED ACFROSS ALL THE PAGES -->
 
+  <header class="site-header"></header>
     <div class="navbar">
       <div class="container">
-        <a class="brand" href="index.html">
+        <a class="brand" href="{{ url_for('main.index') }}">
           <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c-2.8-2.2-5.3-2.8-9-2.2V4.9c3.7-.6 6.2 0 9 2.2 2.8-2.2 5.3-2.8 9-2.2v13.9c-3.7-.6-6.2 0-9 2.2Zm0 0V7.1"/></svg></span>
           <span>Harbour University<span class="brand-caption">Library</span></span>
         </a>
@@ -36,14 +38,22 @@
       </div>
     </div>
   </header>
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% for category, message in messages %}
-    <div class="alert alert-{{ category }}" role="alert" width="50%">{{ message }}</div>
-  {% endfor %}
-{% endwith %}
-      {% block content %}{% endblock %}
 
-      
+  <!-- Flash messages appear here -->
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}" role="alert" width="50%">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  
+  <!-- This is where the target page content goes -->
+
+  {% block content %}{% endblock %}
+
+  
+  <!-- Footer -->
+
   <footer class="site-footer mt-auto">
     <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
       <a class="brand" href="index.html">
