@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField, TextAreaField
+from wtforms import StringField, PasswordField, SubmitField, TextAreaField, SelectField
 from wtforms.validators import (
-DataRequired, Email, Length, EqualTo, ValidationError, Optional
+DataRequired, Email, Length, EqualTo, ValidationError, Optional, 
 )
 
 from .models import get_user_by_email, submit_access_request
@@ -40,3 +40,8 @@ class LoginForm(FlaskForm):
 class AccessRequest(FlaskForm):
     statement = TextAreaField("Reason(s)", validators=[DataRequired(), Length(max=255)])
     submit = SubmitField("Request Access")
+
+class CommentForm(FlaskForm):
+    communityID = SelectField("Speaking for", coerce=int)
+    body = TextAreaField("Add a discussion entry", validators=[DataRequired()])
+    submit = SubmitField("Post entry")

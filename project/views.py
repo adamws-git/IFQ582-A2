@@ -5,12 +5,19 @@ from flask import (
     )
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from .forms import RegisterForm, LoginForm, AccessRequest
-from .models import get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, get_item_by_id, submit_access_request
+from .forms import RegisterForm, LoginForm, AccessRequest, CommentForm
+from .models import (get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, 
+                     get_item_by_id, get_item_record, get_item_communities, get_user_item_communities,
+                     get_comments, submit_access_request, add_comment)
 
 PUBLIC_USER_ROLE_ID = 4
 
 bp = Blueprint("main", __name__)
+@bp.app_template_filter("datetime")
+def format_datetime(value):
+    hour = value.hour % 12 or 12
+    return f"{value.day} {value:%B %Y}, {hour}:{value:%M} {value:%p}".replace("AM", "am").replace("PM", "pm")
+
 @bp.route("/")
 def index():
     collections = pull_collections()
@@ -61,6 +68,16 @@ def role_required(*allowed):
         return wrapped_view
     return decorator
 
+def user_communities_for(itemID):
+    if "Admin" in session.get("roles", []):
+        return get_item_communities(itemID)
+    return get_user_item_communities(session.get("userID"), itemID)
+
+def comment_choices(itemID):
+    return [(0, "No community")] + [
+        (c["communityID"], c["name"]) for c in user_communities_for(itemID)
+    ]
+
 @bp.route("/admin/users")
 @role_required("Admin")
 def manage_users():
@@ -97,6 +114,40 @@ def item(itemID):
         return(redirect(url_for("main.item", itemID=itemID)))
     
     return render_template("item.html", item=item, form=form)
+
+@bp.route("/item-assessment/<int:itemID>", methods=["GET", "POST"])
+@role_required("Admin", "Elder")
+def item_assessment(itemID):
+
+    item = get_item_record(itemID)
+    communities = get_item_communities(itemID)
+    comments = get_comments(itemID)
+    comment_form = CommentForm()
+    comment_form.communityID.choices = comment_choices(itemID)
+
+    # if the item doesn't exist, return a 404
+    if item is None: 
+        abort(404) 
+
+    return render_template("item-assessment.html", item=item, communities=communities,
+                            comments=comments, comment_form=comment_form)
+
+@bp.route("/item-assessment/<int:itemID>/comment", methods=["POST"])
+@role_required("Admin", "Elder")
+def post_comment(itemID):
+    form = CommentForm()
+    form.communityID.choices = comment_choices(itemID)
+    if form.validate_on_submit():
+        add_comment(
+            itemID,
+            session["userID"],
+            form.communityID.data,
+            form.body.data.strip()
+        )
+        flash("Your comment has been posted", "success")
+    else:
+        flash("There was an error with your comment submission", "error")
+    return redirect(url_for("main.item_assessment", itemID=itemID))
 
 @bp.route("/logout")
 def logout():
