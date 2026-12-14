@@ -2,3 +2,9 @@ venv/
 requirments.txt
 project/__pycache__/
 .DS_Store
+.venv/
+.env
+instance/
+.DS_Store
+__pycache__/
+*.py[cod]
