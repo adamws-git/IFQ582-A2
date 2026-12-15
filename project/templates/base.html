@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 
-<html>
+<html lang="en-AU">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
         <title>{% block title %}Library{% endblock %}</title>
@@ -12,7 +14,7 @@
 
 <!-- THIS IS THE NAVBAR USED ACFROSS ALL THE PAGES -->
 
-  <header class="site-header"></header>
+  <header class="site-header">
     <div class="navbar">
       <div class="container">
         <a class="brand" href="{{ url_for('main.index') }}">
@@ -21,15 +23,15 @@
         </a>
         <div class="header-links d-flex align-items-center">
           <nav class="nav site-nav" aria-label="Catalogue navigation">
-            <a class="nav-link" href="{{ url_for('main.index')}}" aria-current="page">Home</a>
-            <a class="nav-link" href="{{ url_for('main.collections')}}" aria-current="page">Collections</a>
+            <a class="nav-link" href="{{ url_for('main.index')}}"{% if request.endpoint == 'main.index' %} aria-current="page"{% endif %}>Home</a>
+            <a class="nav-link" href="{{ url_for('main.collections')}}"{% if request.endpoint in ('main.collections', 'main.collection_items') %} aria-current="page"{% endif %}>Collections</a>
           </nav>
-          <nav class="nav prototype-nav align-items-center" aria-label="Prototype screens">
+          <nav class="nav prototype-nav align-items-center" aria-label="Account navigation">
             {% if session.get('userID') %}
-            <p class="nav prototype-nav align-items-center"></p>Hello, {{ session['firstName'] }}</p>
+            <span class="small">Hello, {{ session['firstName'] }}</span>
             <a class="nav-link assessment-link" href="{{ url_for('main.logout') }}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>Logout</a>
             {% else %}
-                        <a class="prototype-label" aria-hidden="true" href="{{ url_for('main.register') }}">Register</a>
+                        <a class="prototype-label" href="{{ url_for('main.register') }}">Register</a>
             <a class="nav-link assessment-link" href="{{ url_for('main.login') }}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>Login</a>
             {% endif %}
         
@@ -56,7 +58,7 @@
 
   <footer class="site-footer mt-auto">
     <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <a class="brand" href="index.html">
+      <a class="brand" href="{{ url_for('main.index') }}">
           <span>Harbour University<span class="brand-caption">Library</span></span>
         </a>
       <p class="mb-0">IFQ582 Full Prototype<span aria-hidden="true">·</span>By Jamie Dodd, Adam Smith and Wendy Vu</p>

@@ -641,3 +641,20 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   .record-card { transition: none; }
 }
+
+
+
+/* Collection catalogue: shared colours and responsive Bootstrap grid. */
+.collection-page h1 { overflow-wrap: anywhere; }
+.collection-notice, .collection-search {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--white);
+}
+.collection-notice { border-inline-start: 4px solid var(--cobalt); }
+.collection-card { border-top: 4px solid var(--cobalt); }
+.collection-card .card-body { gap: .35rem; }
+.collection-card h3, .collection-card p { overflow-wrap: anywhere; }
+.collection-search .form-control, .collection-search .form-select { min-height: 2.75rem; }
+.collection-search .btn { min-height: 2.75rem; }
