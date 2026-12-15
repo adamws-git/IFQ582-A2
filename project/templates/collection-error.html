@@ -1,3 +1,0 @@
-{% extends 'base.html' %}
-{% block title %}{{ code }} | Harbour University Library{% endblock %}
-{% block content %}<main id="main-content" class="container py-5" tabindex="-1"><section class="card"><div class="card-body"><p class="eyebrow">{{ code }}</p><h1 class="h3">{{ 'Access not permitted' if code==403 else 'Please try again later' }}</h1><p>{{ message }}</p><a class="btn btn-outline-cobalt" href="{{ url_for('main.collections') }}">Return to collections</a></div></section></main>{% endblock %}

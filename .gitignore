@@ -1,7 +1,4 @@
 venv/
-.venv/
-__pycache__/
-*.py[cod]
-.env
-instance/
-.DS_Store
+requirments.txt
+project/__pycache__/
+.gitignore
