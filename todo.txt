@@ -11,3 +11,7 @@ Item assessment page - Jamie
     - comment log
 
 User access functionality - TBC
+    - needs an admin page to manage user roles, otherwise public users will tick themselves as admins!
+    - make sure admins can't remove themselves - this will stop the last admin removing him/herself and locking the app!!
+
+Define error pages e.g. 404.html and 500.html
