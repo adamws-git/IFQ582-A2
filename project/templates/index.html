@@ -18,8 +18,6 @@
       </div>
     </section>
 
-    <div class="container pt-4"><form method="get" action="{{ url_for('main.collections') }}" role="search" aria-label="Search the collection catalogue"><label for="home-search" class="form-label">Find a collection</label><div class="d-flex flex-wrap gap-2"><input class="form-control" style="max-width:32rem" id="home-search" name="q" type="search" maxlength="100" placeholder="Search collection titles and descriptions"><button class="btn btn-cobalt" type="submit">Search collections</button><a class="btn btn-outline-cobalt" href="{{ url_for('main.collections') }}">Browse and filter all collections</a></div></form></div>
-
     <section id="catalogue" class="container catalogue-section" aria-labelledby="catalogue-title">
       <div class="catalogue-titlebar d-flex flex-wrap align-items-end justify-content-between gap-3">
         <div>
@@ -38,8 +36,9 @@
               <h3>{{ collection['title'] }}</h3>
               {% if collection['description'] %}<p>{{ collection['description'] }}</p>{% endif %}
 
+              <!-- CHECKING TO SEE IF THIS WORKS FOR ITEM - IN FINAL WILL POINT TO COLLECTION, AND THEN ITEM FROM THERE -->
 
-              <a href="{{ url_for('main.collection_items', collectionID=collection.collectionID) }}">View collection</a>
+              <a href="{{ url_for('main.item', itemID=1) }}">View collection</a>
             </div>
           </article>
         </div>
@@ -49,6 +48,23 @@
     <p>No collections found in database.</p>
   {% endif %}
 </section>
+        <div class="col-lg-8">
+          <article class="card record-card h-100" aria-labelledby="record-title">
+            <div class="card-body">
+              <div class="record-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 13h8m-8 4h6"/></svg></div>
+              <div class="record-content">
+                <p class="eyebrow mb-2">University exhibition archive</p>
+                <h3 id="record-title" class="record-title"><a class="stretched-link" href="item-details.html">Campus exhibition poster</a></h3>
+                <p class="record-summary">Poster advertising a campus exhibition.</p>
+                <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0" aria-label="Item type and viewing availability">
+                  <li><span class="badge state-badge">Poster</span></li>
+                  <li><span class="badge state-badge state-outline"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5h2m4 0h2"/></svg> In-library viewing</span></li>
+                </ul>
+              </div>
+              <span class="record-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -57,3 +73,6 @@
 
   {% endblock %}
 </html>
+
+
+
