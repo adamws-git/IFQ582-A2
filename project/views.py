@@ -83,9 +83,8 @@ def comment_choices(itemID):
 def manage_users():
     return "User management coming soon"
 
-@bp.route("/collections")
-def collections():
-    return "Collections coming soon"
+from .collection_routes import register_collection_routes
+register_collection_routes(bp)
 
 @bp.route("/item/<int:itemID>", methods=["GET", "POST"])
 def item(itemID):
