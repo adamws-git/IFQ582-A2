@@ -23,10 +23,12 @@ def create_app():
 
     @app.errorhandler(404)
     def not_found(e):
-        return render_template("404.html")
+        return render_template("error.html", code=404, title="Page not found",
+                               message="The page or collection you requested could not be found."), 404
 
     @app.errorhandler(500)
     def internal_error(e):
-        return render_template("500.html")
+        return render_template("error.html", code=500, title="Something went wrong",
+                               message="Please try again later."), 500
 
     return app

@@ -95,6 +95,97 @@ def collection_count():
     cur.close()
     return collection_count['total']
 
+
+def collection_query(sql, params=(), one=False):
+    """Read catalogue data using parameterised SQL and always close the cursor."""
+    cur = mysql.connection.cursor()
+    try:
+        cur.execute(sql, params)
+        return cur.fetchone() if one else cur.fetchall()
+    finally:
+        cur.close()
+
+
+def get_collection(collectionID):
+    return collection_query(
+        "SELECT collectionID, title, description FROM Collection WHERE collectionID = %s",
+        (collectionID,), one=True,
+    )
+
+
+def get_collection_filters(collectionID=None):
+    # Only public items contribute to discovery filters.
+    where = "i.statusID = 2"
+    params = []
+    if collectionID is not None:
+        where += " AND i.collectionID = %s"
+        params.append(collectionID)
+    formats = collection_query(
+        "SELECT DISTINCT i.format FROM Item i WHERE " + where +
+        " AND i.format IS NOT NULL AND i.format <> '' ORDER BY i.format", params,
+    )
+    communities = collection_query(
+        "SELECT DISTINCT c.communityID, c.name FROM Community c "
+        "JOIN ItemCommunity ic ON ic.communityID = c.communityID "
+        "JOIN Item i ON i.itemID = ic.itemID WHERE " + where + " ORDER BY c.name", params,
+    )
+    return {"formats": [row["format"] for row in formats], "communities": communities}
+
+
+def search_collections(search="", item_format="", communityID=None):
+    conditions, params = [], []
+    if search:
+        conditions.append(
+            "(LOCATE(%s, LOWER(c.title)) > 0 OR "
+            "LOCATE(%s, LOWER(COALESCE(c.description, ''))) > 0)"
+        )
+        params.extend([search.lower(), search.lower()])
+    item_conditions = ["i.collectionID = c.collectionID", "i.statusID = 2"]
+    if item_format:
+        item_conditions.append("i.format = %s")
+        params.append(item_format)
+    if communityID:
+        item_conditions.append(
+            "EXISTS (SELECT 1 FROM ItemCommunity ic "
+            "WHERE ic.itemID = i.itemID AND ic.communityID = %s)"
+        )
+        params.append(communityID)
+    if item_format or communityID:
+        conditions.append("EXISTS (SELECT 1 FROM Item i WHERE " + " AND ".join(item_conditions) + ")")
+    where = " WHERE " + " AND ".join(conditions) if conditions else ""
+    return collection_query(
+        "SELECT c.collectionID, c.title, c.description, "
+        "(SELECT COUNT(*) FROM Item i WHERE i.collectionID = c.collectionID "
+        "AND i.statusID = 2) AS public_count FROM Collection c" + where +
+        " ORDER BY c.title, c.collectionID", params,
+    )
+
+
+def get_collection_items(collectionID, search="", item_format="", communityID=None):
+    conditions = ["i.collectionID = %s", "i.statusID = 2"]
+    params = [collectionID]
+    if search:
+        conditions.append(
+            "(LOCATE(%s, LOWER(i.title)) > 0 OR "
+            "LOCATE(%s, LOWER(COALESCE(i.description, ''))) > 0 OR "
+            "LOCATE(%s, LOWER(COALESCE(i.creator, ''))) > 0)"
+        )
+        params.extend([search.lower()] * 3)
+    if item_format:
+        conditions.append("i.format = %s")
+        params.append(item_format)
+    if communityID:
+        conditions.append(
+            "EXISTS (SELECT 1 FROM ItemCommunity ic "
+            "WHERE ic.itemID = i.itemID AND ic.communityID = %s)"
+        )
+        params.append(communityID)
+    return collection_query(
+        "SELECT i.itemID, i.title, i.description, i.creator, i.year, i.circa, i.format "
+        "FROM Item i WHERE " + " AND ".join(conditions) +
+        " ORDER BY i.title, i.itemID", params,
+    )
+
 def get_item_by_id(itemID):
     cur = mysql.connection.cursor()
     cur.execute(
