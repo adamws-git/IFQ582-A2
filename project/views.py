@@ -129,6 +129,21 @@ def collection_catalogue(collectionID=None):
             message="Please try again later.",
         ), 503
 
+def item_access(item):
+    if item["statusID"] == 2: # 2 is Public status
+        return "full"
+    if "userID" not in session:
+        return "none"
+
+    roles = session.get("roles", []) # if user is admin, allow full access
+    if "Admin" in roles:
+        return "full"
+    
+    if "Elder" in roles and get_user_item_communities((session["userID"]), item["itemID"]): #if user community == item community, then allow access
+        return "full"
+    
+    return "limited" # if none of the above true, then limited access only
+
 @bp.route("/item/<int:itemID>", methods=["GET", "POST"])
 def item(itemID):
 
@@ -138,24 +153,29 @@ def item(itemID):
     if item is None: 
         abort(404) 
 
-    # this builds the form functionality
+    # access validation
 
-    form = AccessRequest()
+    access = item_access(item)
+    if access == "none":
+        abort(403)
 
-    if form.validate_on_submit():
-        if "userID" not in session:
-            flash("Please log in to request access.", "info")
-            return redirect(url_for("main.login"))
+    form = AccessRequest()     # this is the form to request access, for logged in users with a limited view.
 
-        submit_access_request(
-            itemID,
-            session["userID"],
-            form.statement.data.strip()
-        )
-        flash("Your access request has been submitted", "success")
-        return(redirect(url_for("main.item", itemID=itemID)))
-    
-    return render_template("item.html", item=item, form=form)
+    if access == "limited":
+        if form.validate_on_submit():
+            if "userID" not in session:
+                flash("Please log in to request access.", "info")
+                return redirect(url_for("main.login"))
+
+            submit_access_request(
+                itemID,
+                session["userID"],
+                form.statement.data.strip()
+            )
+            flash("Your access request has been submitted", "success")
+            return(redirect(url_for("main.item", itemID=itemID)))
+        
+        return render_template("item.html", item=item, form=form, access=access)
 
 @bp.route("/item-assessment/<int:itemID>", methods=["GET", "POST"])
 @role_required("Admin", "Elder")

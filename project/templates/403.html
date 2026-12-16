@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="flex-grow-1 d-flex justify-content-center align-items-center text-center flex-column">
+
+<h1>403</h1>
+<p>Access forbidden. You don't have the access required to view this item. Log in to make an access request.</p>
+<a class="btn btn-primary" href="{{ url_for('main.index')}}">Return home</a>
+
+</div>
+{% endblock %}
