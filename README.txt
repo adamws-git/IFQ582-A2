@@ -4,8 +4,6 @@ Initialise database
 
 mysql -u root < project/database
 
-Make sure you are in the right directory (ifq582-test-env)
-
 python -m venv venv
 
 source venv/bin/activate
