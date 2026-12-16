@@ -175,7 +175,7 @@ def item(itemID):
             flash("Your access request has been submitted", "success")
             return(redirect(url_for("main.item", itemID=itemID)))
         
-        return render_template("item.html", item=item, form=form, access=access)
+    return render_template("item.html", item=item, form=form, access=access)
 
 @bp.route("/item-assessment/<int:itemID>", methods=["GET", "POST"])
 @role_required("Admin", "Elder")
