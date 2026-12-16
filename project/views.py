@@ -1,14 +1,16 @@
 from functools import wraps
 
 from flask import ( 
-    Blueprint, render_template, redirect, url_for, flash, session, abort
+    Blueprint, render_template, redirect, url_for, flash, session, abort, request, current_app
     )
 from werkzeug.security import generate_password_hash, check_password_hash
+from MySQLdb import Error as DatabaseError
 
 from .forms import RegisterForm, LoginForm, AccessRequest, CommentForm
 from .models import (get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, 
                      get_item_by_id, get_item_record, get_item_communities, get_user_item_communities,
-                     get_comments, submit_access_request, add_comment)
+                     get_comments, submit_access_request, add_comment,
+                     get_collection, get_collection_filters, search_collections, get_collection_items)
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -85,7 +87,62 @@ def manage_users():
 
 @bp.route("/collections")
 def collections():
-    return "Collections coming soon"
+    return collection_catalogue()
+
+
+@bp.route("/collections/<int:collectionID>")
+def collection_items(collectionID):
+    return collection_catalogue(collectionID)
+
+
+def collection_catalogue(collectionID=None):
+    """Display the catalogue or public items within one selected collection."""
+    try:
+        collection = get_collection(collectionID) if collectionID is not None else None
+        if collectionID is not None and collection is None:
+            abort(404)
+        options = get_collection_filters(collectionID)
+        filters = {name: request.args.get(name, "").strip() for name in ("q", "format", "community")}
+        errors = []
+        if any(len(request.args.getlist(name)) > 1 for name in filters):
+            errors.append("Use each search or filter field only once.")
+        if len(filters["q"]) > 100:
+            errors.append("Search must be 100 characters or fewer.")
+            filters["q"] = filters["q"][:100]
+        if filters["format"] and filters["format"] not in options["formats"]:
+            errors.append("Choose an item format from the list.")
+        community_ids = {str(row["communityID"]) for row in options["communities"]}
+        if filters["community"] and filters["community"] not in community_ids:
+            errors.append("Choose a community from the list.")
+        records = []
+        if not errors:
+            args = (filters["q"], filters["format"], int(filters["community"]) if filters["community"] else None)
+            records = get_collection_items(collectionID, *args) if collection else search_collections(*args)
+        return render_template(
+            "collections.html", collection=collection, records=records,
+            filters=filters, options=options, errors=errors,
+        ), 400 if errors else 200
+    except DatabaseError:
+        current_app.logger.exception("Unable to load the collection catalogue")
+        return render_template(
+            "error.html", code=503, title="Collections temporarily unavailable",
+            message="Please try again later.",
+        ), 503
+
+def item_access(item):
+    if item["statusID"] == 2: # 2 is Public status
+        return "full"
+    if "userID" not in session:
+        return "none"
+
+    roles = session.get("roles", []) # if user is admin, allow full access
+    if "Admin" in roles:
+        return "full"
+    
+    if "Elder" in roles and get_user_item_communities((session["userID"]), item["itemID"]): #if user community == item community, then allow access
+        return "full"
+    
+    return "limited" # if none of the above true, then limited access only
 
 @bp.route("/item/<int:itemID>", methods=["GET", "POST"])
 def item(itemID):
@@ -96,24 +153,29 @@ def item(itemID):
     if item is None: 
         abort(404) 
 
-    # this builds the form functionality
+    # access validation
 
-    form = AccessRequest()
+    access = item_access(item)
+    if access == "none":
+        abort(403)
 
-    if form.validate_on_submit():
-        if "userID" not in session:
-            flash("Please log in to request access.", "info")
-            return redirect(url_for("main.login"))
+    form = AccessRequest()     # this is the form to request access, for logged in users with a limited view.
 
-        submit_access_request(
-            itemID,
-            session["userID"],
-            form.statement.data.strip()
-        )
-        flash("Your access request has been submitted", "success")
-        return(redirect(url_for("main.item", itemID=itemID)))
-    
-    return render_template("item.html", item=item, form=form)
+    if access == "limited":
+        if form.validate_on_submit():
+            if "userID" not in session:
+                flash("Please log in to request access.", "info")
+                return redirect(url_for("main.login"))
+
+            submit_access_request(
+                itemID,
+                session["userID"],
+                form.statement.data.strip()
+            )
+            flash("Your access request has been submitted", "success")
+            return(redirect(url_for("main.item", itemID=itemID)))
+        
+        return render_template("item.html", item=item, form=form, access=access)
 
 @bp.route("/item-assessment/<int:itemID>", methods=["GET", "POST"])
 @role_required("Admin", "Elder")
