@@ -30,5 +30,10 @@ def create_app():
     def internal_error(e):
         return render_template("error.html", code=500, title="Something went wrong",
                                message="Please try again later."), 500
+    
+    @app.errorhandler(403)
+    def internal_error(e):
+        return render_template("error.html", code=403, title="This item is restricted. Please log in and request access if required.",
+                               message="Please try again later."), 500
 
     return app
