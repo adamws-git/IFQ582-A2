@@ -248,3 +248,19 @@ def submit_access_request(itemID, userID, statement):
         )
     mysql.connection.commit()
     cur.close()
+
+# gets latest request descision result
+def get_decision(userID, itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT rd.communityID, rd.outcomeID, rd.expiresAt
+        FROM RequestDecision rd
+        JOIN AccessRequest ar ON ar.requestID = rd.requestID
+        WHERE ar.userID = %s AND ar.itemID = %s
+        ORDER BY rd.decidedAt DESC, rd.requestDecisionID DESC
+         """,(userID, itemID)
+    )   
+    decision = cur.fetchall()
+    cur.close()
+    return decision
