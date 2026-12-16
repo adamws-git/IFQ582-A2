@@ -10,7 +10,7 @@ from .forms import RegisterForm, LoginForm, AccessRequest, CommentForm
 from .models import (get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, 
                      get_item_by_id, get_item_record, get_item_communities, get_user_item_communities,
                      get_comments, submit_access_request, add_comment,
-                     get_collection, get_collection_filters, search_collections, get_collection_items)
+                     get_collection, get_collection_filters, search_collections, get_collection_items, get_decision)
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -129,7 +129,26 @@ def collection_catalogue(collectionID=None):
             message="Please try again later.",
         ), 503
 
-def item_access(item):
+def decision_approved(userID, itemID): #has the user's decision to access been approved?
+    communities = get_item_communities(itemID)
+    if not communities: # if item has no communities, then no decision on access - returns a False
+        return False
+
+    latest = {} # create variable for latest decision
+    for decision in get_decision(userID, itemID):
+        if decision["communityID"] not in latest: #if no decision in there, then insert the decision (line below)
+            latest[decision["communityID"]] = decision # store the communties latest decision in 'decision'
+
+    for community in communities:
+        decision = latest.get(community["communityID"]) # gets the latest decisions communityID
+        if decision is None: # if no decision, False
+            return False
+        if decision["outcomeID"] != 2: # if the decision is not 2 (approved), then false
+            return False
+
+    return True
+
+def item_access(item): # can the user access an item?
     if item["statusID"] == 2: # 2 is Public status
         return "full"
     if "userID" not in session:
@@ -140,6 +159,9 @@ def item_access(item):
         return "full"
     
     if "Elder" in roles and get_user_item_communities((session["userID"]), item["itemID"]): #if user community == item community, then allow access
+        return "full"
+
+    if decision_approved(session["userID"], item["itemID"]): # uf user access request approved, then return full access
         return "full"
     
     return "limited" # if none of the above true, then limited access only

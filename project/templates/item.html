@@ -2,9 +2,15 @@
 {% from 'bootstrap5/form.html' import render_form %}
   {% block content %}
   <a class="skip-link visually-hidden-focusable" href="#main-content">Skip to main content</a>
+
+ 
+   
+  
     <div class="container inner-wrap">
       <div class="row g-4">
         <div class="col-lg-7">
+           <!-- show item if user has access-->
+          {% if access == "full" %}
           <article class="card item-card" aria-labelledby="about-title">
             {% if item.image %}
               <img src="{{ url_for('static', filename='img/' + item.image) }}">
@@ -57,6 +63,23 @@
               </div>
             </div>
           </article>
+
+          <!-- what to show if item is sensitive -->  
+
+          {% else %}
+
+                    <article class="card item-card" aria-labelledby="about-title">
+              <div class="cultural-note mt-3">
+                <span class="panel-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/></svg></span>
+                <div>
+                  <h3 class="minor-title mb-1">This is a sensitive item</h3>
+                  <p class="mb-0">Request access using the form below to request access.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          {% endif %}
         </div>
         <!-- If the user has access already, the access request form does not show -->
         {% if access == "limited" %}
@@ -75,9 +98,12 @@
 
               {{ render_form(form) }}
 
-                  {% else %}
+              {% else %}
+
                   <p><a href="{{ url_for('main.login') }}">Log in</a> to request access.</p>
+
               {% endif %}
+
               <hr class="form-divider">
         {% endif %}
             </div>
