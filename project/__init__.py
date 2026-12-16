@@ -34,6 +34,6 @@ def create_app():
     @app.errorhandler(403)
     def internal_error(e):
         return render_template("error.html", code=403, title="This item is restricted. Please log in and request access if required.",
-                               message="Please try again later."), 500
+                               message="Please try again later."), 403
 
     return app
