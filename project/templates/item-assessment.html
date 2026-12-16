@@ -112,51 +112,30 @@
             <div class="card-body">
               <div class="review-panel-heading">
                 <span class="panel-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 5 4 4m-2-6 4 4L9 19l-5 1 1-5z"/></svg></span>
-                <h2 id="metadata-title" class="panel-title mb-0">Proposed public metadata</h2>
+                <h2 id="metadata-title" class="panel-title mb-0">Cultural metadata</h2>
               </div>
-              <p id="metadata-help" class="text-muted-custom mb-3">Reviewers can prepare these fields during consultation. Fields marked “required” must be complete for public release.</p>
-              <form method="dialog" aria-labelledby="metadata-title" aria-describedby="metadata-help">
-                <div class="row g-3">
-                  <div class="col-md-8">
-                    <label for="public-title" class="form-label">Public title <span class="fw-normal text-muted-custom">(required)</span></label>
-                    <input id="public-title" name="public_title" class="form-control" type="text" value="Campus exhibition poster" required>
-                  </div>
-                  <div class="col-md-4">
-                    <label for="item-type" class="form-label">Item type <span class="fw-normal text-muted-custom">(required)</span></label>
-                    <input id="item-type" name="item_type" class="form-control" type="text" value="Poster" required>
-                  </div>
-                  <div class="col-12">
-                    <label for="public-summary" class="form-label">Summary <span class="fw-normal text-muted-custom">(required)</span></label>
-                    <textarea id="public-summary" name="public_summary" class="form-control" rows="2" required>Poster advertising a campus exhibition.</textarea>
-                  </div>
-                  <div class="col-md-6">
-                    <label for="public-provenance" class="form-label">Provenance <span class="fw-normal text-muted-custom">(optional)</span></label>
-                    <textarea id="public-provenance" name="public_provenance" class="form-control" rows="2">Donated by the fictional exhibition organisers.</textarea>
-                  </div>
-                  <div class="col-md-6">
-                    <label for="public-cultural-note" class="form-label">Cultural note <span class="fw-normal text-muted-custom">(optional)</span></label>
-                    <textarea id="public-cultural-note" name="public_cultural_note" class="form-control" rows="2">Ask library staff about permissions before reproducing.</textarea>
-                  </div>
-                  <div class="col-12">
-                    <label for="access-conditions" class="form-label">Access conditions <span class="fw-normal text-muted-custom">(required)</span></label>
-                    <textarea id="access-conditions" name="access_conditions" class="form-control" rows="2" required>In-library viewing by appointment; no online image.</textarea>
-                  </div>
-                  <div class="col-12">
-                    <fieldset>
-                      <legend class="minor-title mb-2">Permissions if released</legend>
-                      <div class="form-check">
-                        <input class="form-check-input" id="allow-image" name="allow_image" type="checkbox">
-                        <label class="form-check-label" for="allow-image">Display the item image online</label>
-                      </div>
-                      <div class="form-check">
-                        <input class="form-check-input" id="allow-visit" name="allow_visit" type="checkbox" checked>
-                        <label class="form-check-label" for="allow-visit">Accept in-library viewing requests</label>
-                      </div>
-                    </fieldset>
-                  </div>
-                  <div class="col-12"><button class="btn btn-outline-cobalt" type="button">Save proposed metadata</button></div>
-                </div>
-              </form>
+              <div>
+                {% for c in communities %}
+                  <h3 class="minor-title mt-4 mb-2">{{ c.name }}</h3>
+                  <dl class="record-facts">
+                    <div class="fact-row"><dt>Traditional name</dt><dd>{{ c.traditionalName or "Not recorded" }}</dd></div>
+                    <div class="fact-row"><dt>Relationship type</dt><dd>{{ c.relationshipType or "Not recorded" }}</dd></div>
+                    <div class="fact-row"><dt>Community description</dt><dd>{{ c.communityDescription or "Not recorded" }}</dd></div>
+                  </dl>
+                {% else %}
+                  <p class="text-muted-custom">No community linked yet.</p>
+                {% endfor %}
+              </div>
+              <div>
+                <h3 class="minor-title mt-4 mb-2">Cultural protocols</h3>
+                <dl class="record-facts">
+                  {% for p in protocols %}
+                    <div class="fact-row"><dt>{{ p.label }}</dt><dd>{{ p.description or "Not recorded" }}</dd></div>
+                  {% else %}
+                    <div class="text-muted-custom"><dt><dd>No cultural protocols linked yet.</dd></dt></div>
+                  {% endfor %}
+                </dl>
+              </div>
             </div>
           </section>
 

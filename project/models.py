@@ -57,7 +57,7 @@ def remove_roles(userID, roleID): # gonna need an admin page to manage user role
 def get_item_communities(itemID):
     cur = mysql.connection.cursor()
     cur.execute(
-        "SELECT c.communityID, c.name "
+        "SELECT c.communityID, c.name, ic.relationshipType, ic.traditionalName, ic.communityDescription "
         "FROM ItemCommunity ic "
         "JOIN Community c ON c.communityID = ic.communityID "
         "WHERE ic.itemID = %s",
@@ -214,6 +214,21 @@ def get_item_record(itemID):
     item = cur.fetchone()
     cur.close()
     return item
+
+def get_item_protocols(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT icp.protocolID, cp.label, cp.description
+        FROM ItemCulturalProtocol icp
+        JOIN CulturalProtocol cp ON icp.protocolID = cp.protocolID
+        WHERE icp.itemID = %s
+        ORDER BY cp.label
+         """,(itemID,)
+    )   
+    protocols = cur.fetchall()
+    cur.close()
+    return protocols
 
 def get_comments(itemID):
     cur = mysql.connection.cursor()

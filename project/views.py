@@ -9,7 +9,7 @@ from MySQLdb import Error as DatabaseError
 from .forms import RegisterForm, LoginForm, AccessRequest, CommentForm
 from .models import (get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, 
                      get_item_by_id, get_item_record, get_item_communities, get_user_item_communities,
-                     get_comments, submit_access_request, add_comment,
+                     get_comments, submit_access_request, add_comment, get_item_protocols,
                      get_collection, get_collection_filters, search_collections, get_collection_items, get_decision)
 
 PUBLIC_USER_ROLE_ID = 4
@@ -204,17 +204,19 @@ def item(itemID):
 def item_assessment(itemID):
 
     item = get_item_record(itemID)
-    communities = get_item_communities(itemID)
-    comments = get_comments(itemID)
-    comment_form = CommentForm()
-    comment_form.communityID.choices = comment_choices(itemID)
-
     # if the item doesn't exist, return a 404
     if item is None: 
         abort(404) 
 
+    communities = get_item_communities(itemID)
+    comments = get_comments(itemID)
+    comment_form = CommentForm()
+    comment_form.communityID.choices = comment_choices(itemID)
+    protocols = get_item_protocols(itemID)
+
     return render_template("item-assessment.html", item=item, communities=communities,
-                            comments=comments, comment_form=comment_form)
+                            comments=comments, comment_form=comment_form,
+                            protocols=protocols)
 
 @bp.route("/item-assessment/<int:itemID>/comment", methods=["POST"])
 @role_required("Admin", "Elder")
