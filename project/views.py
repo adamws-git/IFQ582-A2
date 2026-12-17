@@ -1,22 +1,24 @@
-from datetime import datetime
+from datetime import datetime, time
 from functools import wraps
-from werkzeug.security import generate_password_hash, check_password_hash
-from MySQLdb import Error as DatabaseError
-from flask import ( 
+
+from flask import (
     Blueprint, render_template, redirect, url_for, flash, session, abort, request, current_app
-    )
+)
+from MySQLdb import Error as DatabaseError
+from werkzeug.security import generate_password_hash, check_password_hash
+
 from .forms import (
-    RegisterForm, LoginForm, AccessRequest, CommentForm, CulturalMetadataForm, 
-    ProtocolForm, ReleaseDecisionForm
+    RegisterForm, LoginForm, AccessRequest, CommentForm, CulturalMetadataForm,
+    ProtocolForm, ReleaseDecisionForm, RequestDecisionForm
 )
 from .models import (
     get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, 
     get_item_by_id, get_item_record, get_item_communities, get_user_item_communities,
-    get_comments, submit_access_request, add_comment, get_item_protocols,
+    get_comments, record_request_decision, submit_access_request, add_comment, get_item_protocols,
     get_collection, get_collection_filters, search_collections, get_collection_items, 
     update_item_community, get_decision, get_all_protocols, replace_item_protocols,
     get_decision_history, record_release_decision, get_access_requests, get_request_decisions
-    )
+)
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -271,6 +273,10 @@ def item_assessment(itemID):
     for r in requests:
         r["decisions"] = [d for d in decisions if d["requestID"] == r["requestID"]]
         r["overall"] = request_outcome(r["decisions"], community_ids)
+        r["form"] = None
+        if choices:
+            r["form"] = RequestDecisionForm(prefix=f"r{r['requestID']}")
+            r["form"].communityID.choices = choices
 
     return render_template("item-assessment.html", item=item, communities=communities,
                             comments=comments, comment_form=comment_form,
@@ -371,6 +377,47 @@ def record_decision(itemID):
     )
     status_names = {1: "Pending review", 2: "Public", 3: "Restricted"}
     flash(f"Decision recorded. The item is now {status_names[new_status]}.", "success")
+    return redirect(back)
+
+@bp.route("/item-assessment/<int:itemID>/request/<int:requestID>/decision", methods=["POST"])
+@role_required("Admin", "Elder")
+def decide_request(itemID, requestID):
+    back = url_for("main.item_assessment", itemID=itemID, _anchor="requests")
+
+    if requestID not in {r["requestID"] for r in get_access_requests(itemID)}:
+        flash("That access request does not belong to this item.", "danger")
+        return redirect(url_for("main.item_assessment", itemID=itemID, _anchor="requests"))
+
+    form = RequestDecisionForm(prefix=f"r{requestID}")
+    form.communityID.choices = decision_choices(itemID)
+
+    if not form.validate_on_submit():
+        flash("Please choose a community and an outcome.", "danger")
+        return redirect(back)
+
+    notes = (form.notes.data or "").strip() or None
+
+    if "Admin" in session.get("roles", []) and not notes:
+        flash("Admins must add notes saying whose decision this is.", "danger")
+        return redirect(back)
+
+    if form.expiresAt.data and form.expiresAt.data < datetime.now().date():
+        flash("Expiry date cannot be in the past.", "danger")
+        return redirect(back)
+
+    if form.expiresAt.data and form.outcome.data != 2:
+        flash("Only an approval can have an expiry date.", "danger")
+        return redirect(back)
+
+    expires_at = None
+    if form.expiresAt.data:
+        expires_at = datetime.combine(form.expiresAt.data, time(23, 59, 59))
+
+    record_request_decision(
+        requestID, session["userID"], form.communityID.data,
+        form.outcome.data, notes, expires_at
+    )
+    flash("Decision recorded.", "success")
     return redirect(back)
 
 @bp.route("/logout")

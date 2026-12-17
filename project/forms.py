@@ -2,14 +2,15 @@ from flask_wtf import FlaskForm
 from wtforms import ( 
     StringField, PasswordField, SubmitField, 
     TextAreaField, SelectField, SelectMultipleField,
-    RadioField
+    RadioField, DateField
 )
 from wtforms.validators import (
-DataRequired, Email, Length, EqualTo, ValidationError, Optional, 
-InputRequired
+    DataRequired, Email, Length, EqualTo, ValidationError, Optional, 
+    InputRequired
 )
 from wtforms.widgets import ListWidget, CheckboxInput
-from .models import get_user_by_email, submit_access_request
+
+from .models import get_user_by_email
 
 class RegisterForm(FlaskForm):
     firstName = StringField(
@@ -74,4 +75,18 @@ class ReleaseDecisionForm(FlaskForm):
         ],
     )
     notes = TextAreaField("Notes", validators=[Optional()])
+    submit = SubmitField("Record decision")
+
+class RequestDecisionForm(FlaskForm):
+    communityID = SelectField("Deciding for", coerce=int)
+    outcome = RadioField(
+        "Outcome", coerce=int, validators=[InputRequired()],
+        choices=[
+            (2, "Approved: grant access"),
+            (3, "Declined: deny access"),
+            (1, "Pending: hold the request for review"),
+        ],
+    )
+    notes = TextAreaField("Notes", validators=[Optional(), Length(max=255)])
+    expiresAt = DateField("Expires at (YYYY-MM-DD)", validators=[Optional()])
     submit = SubmitField("Record decision")

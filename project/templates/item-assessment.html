@@ -248,12 +248,38 @@
                       <p class="mb-1"><strong>{{ r.firstName }} {{ r.lastName }}</strong> requested access on <time datetime="{{ r.requestedAt.isoformat() }}">{{ r.requestedAt | datetime }}</time></p>
                       <p class="mb-1"><strong>Reason:</strong> {{ r.statement }}</p>
                       <p class="mb-0"><strong>Overall decision:</strong> <span class="badge state-badge state-warm">{{ r.overall }}</span></p>
-                      {% if r.decisions %}
+                                            {% if r.decisions %}
                         <ul class="list-unstyled small mt-2 mb-0">
                           {% for d in r.decisions %}
                             <li><strong>{{ d.communityName }}:</strong> {{ d.outcome }} by {{ d.firstName }} {{ d.lastName }} on <time datetime="{{ d.decidedAt.isoformat() }}">{{ d.decidedAt | datetime }}</time>{% if d.expiresAt %}, until {{ d.expiresAt | datetime }}{% endif %}{% if d.notes %} (Notes: {{ d.notes }}){% endif %}</li>
                           {% endfor %}
                         </ul>
+                      {% endif %}
+                      {% if r.form %}
+                        {% set rf = r.form %}
+                        <details class="mt-2">
+                          <summary>Record a decision</summary>
+                          <form method="post" action="{{ url_for('main.decide_request', itemID=item.itemID, requestID=r.requestID) }}">
+                            {{ rf.hidden_tag() }}
+                            {{ rf.communityID.label(class="form-label") }}
+                            {{ rf.communityID(class="form-select mb-3") }}
+                            <fieldset class="mb-3">
+                              <legend class="minor-title mb-2">Outcome</legend>
+                              {% for opt in rf.outcome %}
+                                <div class="form-check">
+                                  {{ opt(class="form-check-input") }} {{ opt.label(class="form-check-label") }}
+                                </div>
+                              {% endfor %}
+                            </fieldset>
+                            {{ rf.expiresAt.label(class="form-label") }}
+                            <span class="small text-muted-custom">(approvals only; leave blank for no expiry)</span>
+                            {{ rf.expiresAt(class="form-control mb-3") }}
+                            {{ rf.notes.label(class="form-label") }}
+                            {% if "Admin" in session.roles %}<span class="small text-muted-custom">(required for Admins: whose decision is this?)</span>{% endif %}
+                            {{ rf.notes(class="form-control mb-3", rows=3) }}
+                            {{ rf.submit(class="btn btn-outline-cobalt") }}
+                          </form>
+                        </details>
                       {% endif %}
                     </li>
                   {% endfor %}

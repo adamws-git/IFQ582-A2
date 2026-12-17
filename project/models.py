@@ -1,4 +1,4 @@
-from flask import session
+from flask import session # check JD
 
 from . import mysql
 
@@ -263,7 +263,7 @@ def get_request_decisions(itemID):
     cur.execute(
         """
         SELECT rd.requestID, rd.communityID, rd.outcomeID, o.outcome, rd.decidedAt,
-            rd.notes, rd.expiresAt, c.name AS communityName
+            rd.notes, rd.expiresAt, u.firstName, u.lastName, c.name AS communityName
         FROM RequestDecision rd
         JOIN AccessRequest ar ON ar.requestID = rd.requestID
         JOIN User u ON u.userID = rd.userID
@@ -276,6 +276,16 @@ def get_request_decisions(itemID):
     decisions = cur.fetchall()
     cur.close()
     return decisions
+
+def record_request_decision(requestID, userID, communityID, outcomeID, notes, expiresAt):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        "INSERT INTO RequestDecision (requestID, userID, communityID, outcomeID, notes, expiresAt) "
+        "VALUES (%s, %s, %s, %s, %s, %s)",
+        (requestID, userID, communityID, outcomeID, notes, expiresAt),
+    )
+    mysql.connection.commit()
+    cur.close()
 
 def replace_item_protocols(itemID, protocolIDs):
     cur = mysql.connection.cursor()
