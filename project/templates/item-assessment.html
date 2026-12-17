@@ -45,7 +45,7 @@
                 <ul class="list-group list-group-flush mb-0">
                   <li class="list-group-item"><a href="{{url_for('main.item', itemID=item['itemID'])}}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 13h8m-8 4h6"/></svg> Item record</a></li>
                   <li class="list-group-item"><a href="#discussion"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.4-3.3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 10h7m-7 3h5"/></svg> Discussion</a></li>
-                  <li class="list-group-item"><a href="#metadata"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 5 4 4m-2-6 4 4L9 19l-5 1 1-5z"/></svg> Proposed public metadata</a></li>
+                  <li class="list-group-item"><a href="#metadata"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 5 4 4m-2-6 4 4L9 19l-5 1 1-5z"/></svg>Cultural metadata</a></li>
                 </ul>
               <ul class="list-unstyled participant-list d-flex flex-wrap flex-lg-column gap-3 small mb-0">
                 {% for c in communities %}
@@ -122,6 +122,20 @@
                     <div class="fact-row"><dt>Relationship type</dt><dd>{{ c.relationshipType or "Not recorded" }}</dd></div>
                     <div class="fact-row"><dt>Community description</dt><dd>{{ c.communityDescription or "Not recorded" }}</dd></div>
                   </dl>
+                  {% set f = metadata_forms.get(c.communityID) %}
+                  {% if f %}
+                    <details class="mt-2">
+                      <summary>Edit {{ c.name }}'s metadata</summary>
+                      <form method="post" action="{{ url_for('main.update_metadata', itemID=item.itemID, communityID=c.communityID, _anchor='metadata') }}">
+                        {{ f.hidden_tag() }}
+                        {{ f.traditionalName.label(class="form-label") }}
+                        {{ f.traditionalName(class="form-control mb-3") }}
+                        {{ f.communityDescription.label(class="form-label") }}
+                        {{ f.communityDescription(class="form-control mb-3", rows=3) }}
+                        {{ f.submit(class="btn btn-outline-cobalt") }}
+                      </form>
+                    </details>
+                  {% endif %}
                 {% else %}
                   <p class="text-muted-custom">No community linked yet.</p>
                 {% endfor %}
@@ -132,9 +146,26 @@
                   {% for p in protocols %}
                     <div class="fact-row"><dt>{{ p.label }}</dt><dd>{{ p.description or "Not recorded" }}</dd></div>
                   {% else %}
-                    <div class="text-muted-custom"><dt><dd>No cultural protocols linked yet.</dd></dt></div>
+                    <div class="fact-row"><dt>Protocols</dt><dd>None recorded</dd></div>
                   {% endfor %}
                 </dl>
+                {% if protocol_form %}
+                  {% set is_admin = "Admin" in session.roles %}
+                  <details class="mt-2">
+                    <summary>Edit cultural protocols</summary>
+                    <form method="post" action="{{ url_for('main.update_protocols', itemID=item.itemID) }}">
+                      {{ protocol_form.hidden_tag() }}
+                      {% for opt in protocol_form.protocols %}
+                        <div class="form-check">
+                          {{ opt(class="form-check-input", disabled=(opt.checked and not is_admin)) }}
+                          {{ opt.label(class="form-check-label") }}
+                        </div>
+                      {% endfor %}
+                      {% if not is_admin %}<p class="form-text">Only an Admin can remove a protocol.</p>{% endif %}
+                      {{ protocol_form.submit(class="btn btn-outline-cobalt mt-2") }}
+                    </form>
+                  </details>
+                {% endif %}
               </div>
             </div>
           </section>

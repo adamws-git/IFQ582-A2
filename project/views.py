@@ -6,11 +6,12 @@ from flask import (
 from werkzeug.security import generate_password_hash, check_password_hash
 from MySQLdb import Error as DatabaseError
 
-from .forms import RegisterForm, LoginForm, AccessRequest, CommentForm
+from .forms import RegisterForm, LoginForm, AccessRequest, CommentForm, CulturalMetadataForm, ProtocolForm
 from .models import (get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, 
                      get_item_by_id, get_item_record, get_item_communities, get_user_item_communities,
                      get_comments, submit_access_request, add_comment, get_item_protocols,
-                     get_collection, get_collection_filters, search_collections, get_collection_items, get_decision)
+                     get_collection, get_collection_filters, search_collections, get_collection_items, 
+                     update_item_community, get_decision, get_all_protocols, replace_item_protocols)
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -213,10 +214,28 @@ def item_assessment(itemID):
     comment_form = CommentForm()
     comment_form.communityID.choices = comment_choices(itemID)
     protocols = get_item_protocols(itemID)
+    editable_ids = {c["communityID"] for c in user_communities_for(itemID)}
+    metadata_forms = {
+        c["communityID"]: CulturalMetadataForm(
+            prefix=f"c{c['communityID']}",
+            data={
+                "traditionalName": c["traditionalName"],
+                "communityDescription": c["communityDescription"],
+            }
+        ) for c in communities
+        if c["communityID"] in editable_ids
+    }
+
+    is_admin = "Admin" in session.get("roles", [])
+    protocol_form = None
+    if is_admin or editable_ids:
+        protocol_form = ProtocolForm(data={"protocols": [p["protocolID"] for p in protocols]})
+        protocol_form.protocols.choices = protocol_choices()
 
     return render_template("item-assessment.html", item=item, communities=communities,
                             comments=comments, comment_form=comment_form,
-                            protocols=protocols)
+                            protocols=protocols, metadata_forms=metadata_forms,
+                            protocol_form=protocol_form)
 
 @bp.route("/item-assessment/<int:itemID>/comment", methods=["POST"])
 @role_required("Admin", "Elder")
@@ -232,8 +251,62 @@ def post_comment(itemID):
         )
         flash("Your comment has been posted", "success")
     else:
-        flash("There was an error with your comment submission", "error")
+        flash("There was an error with your comment submission", "danger")
     return redirect(url_for("main.item_assessment", itemID=itemID))
+
+@bp.route("/item-assessment/<int:itemID>/metadata/<int:communityID>", methods=["POST"])
+@role_required("Admin", "Elder")
+def update_metadata(itemID, communityID):
+    form = CulturalMetadataForm(prefix=f"c{communityID}")
+    allowed = {c["communityID"] for c in user_communities_for(itemID)}
+
+    if communityID not in allowed:
+        flash("You don't have permission to edit that community's metadata.", "danger")
+        return redirect(url_for("main.item_assessment", itemID=itemID))
+    
+    if form.validate_on_submit():
+        update_item_community(
+            itemID,
+            communityID,
+            (form.traditionalName.data or "").strip() or None,
+            (form.communityDescription.data or "").strip() or None
+        )
+        flash("Cultural metadata updated", "success")
+        return redirect(url_for("main.item_assessment", itemID=itemID, _anchor="metadata"))
+    else:
+        flash("Please check the metadata fields.", "danger")
+    return redirect(url_for("main.item_assessment", itemID=itemID))
+
+def protocol_choices():
+    return [(p["protocolID"], p["label"]) for p in get_all_protocols()]
+
+@bp.route("/item-assessment/<int:itemID>/protocols", methods=["POST"])
+@role_required("Admin", "Elder")
+def update_protocols(itemID):
+    is_admin = "Admin" in session.get("roles", [])
+
+    # 1. Can this user edit this item's protocols at all?
+    if not is_admin and not user_communities_for(itemID):
+        flash("You don't have permission to edit this item's protocols.", "danger")
+        return redirect(url_for("main.item_assessment", itemID=itemID))
+
+    # 2. Build the form and check what was posted
+    form = ProtocolForm()
+    form.protocols.choices = protocol_choices()
+    if not form.validate_on_submit():
+        flash("There was an error updating the protocols.", "danger")
+        return redirect(url_for("main.item_assessment", itemID=itemID, _anchor="metadata"))
+
+    # 3. Rule - Elders can add but not remove
+    current = {p["protocolID"] for p in get_item_protocols(itemID)}
+    chosen = set(form.protocols.data)
+    if not is_admin:
+        chosen |= current
+
+    # 4. Save all
+    replace_item_protocols(itemID, chosen)
+    flash("Cultural protocols updated", "success")
+    return redirect(url_for("main.item_assessment", itemID=itemID, _anchor="metadata"))
 
 @bp.route("/logout")
 def logout():

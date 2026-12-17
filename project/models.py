@@ -230,6 +230,47 @@ def get_item_protocols(itemID):
     cur.close()
     return protocols
 
+def get_all_protocols():
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT protocolID, label
+        FROM CulturalProtocol
+        ORDER BY label
+         """
+    )   
+    protocols = cur.fetchall()
+    cur.close()
+    return protocols
+
+def replace_item_protocols(itemID, protocolIDs):
+    cur = mysql.connection.cursor()
+    try:
+        cur.execute("DELETE FROM ItemCulturalProtocol WHERE itemID = %s", (itemID,))
+        if protocolIDs:
+            cur.executemany(
+                "INSERT INTO ItemCulturalProtocol (itemID, protocolID) VALUES (%s, %s)",
+                [(itemID, pid) for pid in protocolIDs]
+            )
+        mysql.connection.commit()
+    except Exception:
+        mysql.connection.rollback()
+        raise
+    finally:
+        cur.close()
+
+def update_item_community(itemID, communityID, traditionalName, communityDescription):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        UPDATE ItemCommunity
+        SET traditionalName = %s, communityDescription = %s
+        WHERE itemID = %s AND communityID = %s
+        """, (traditionalName, communityDescription, itemID, communityID)
+    )   
+    mysql.connection.commit()
+    cur.close()
+
 def get_comments(itemID):
     cur = mysql.connection.cursor()
     cur.execute(

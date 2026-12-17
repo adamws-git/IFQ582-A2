@@ -1,9 +1,12 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField, TextAreaField, SelectField
+from wtforms import ( 
+    StringField, PasswordField, SubmitField, 
+    TextAreaField, SelectField, SelectMultipleField
+)
 from wtforms.validators import (
 DataRequired, Email, Length, EqualTo, ValidationError, Optional, 
 )
-
+from wtforms.widgets import ListWidget, CheckboxInput
 from .models import get_user_by_email, submit_access_request
 
 class RegisterForm(FlaskForm):
@@ -45,3 +48,15 @@ class CommentForm(FlaskForm):
     communityID = SelectField("Speaking for", coerce=int)
     body = TextAreaField("Add a discussion entry", validators=[DataRequired()])
     submit = SubmitField("Post entry")
+
+class CulturalMetadataForm(FlaskForm):
+    traditionalName = StringField("Traditional name", validators=[Optional(), Length(max=100)])
+    communityDescription = TextAreaField("Community description", validators=[Optional()])
+    submit = SubmitField("Save cultural metadata")
+
+class ProtocolForm(FlaskForm):
+    protocols = SelectMultipleField(
+        "Cultural protocols", coerce=int,
+        widget=ListWidget(prefix_label=False), option_widget=CheckboxInput(),
+    )
+    submit = SubmitField("Save protocols")
