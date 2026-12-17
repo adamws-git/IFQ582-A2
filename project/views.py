@@ -1,3 +1,4 @@
+from datetime import datetime
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from MySQLdb import Error as DatabaseError
@@ -14,7 +15,7 @@ from .models import (
     get_comments, submit_access_request, add_comment, get_item_protocols,
     get_collection, get_collection_filters, search_collections, get_collection_items, 
     update_item_community, get_decision, get_all_protocols, replace_item_protocols,
-    get_decision_history, record_release_decision
+    get_decision_history, record_release_decision, get_access_requests, get_request_decisions
     )
 
 PUBLIC_USER_ROLE_ID = 4
@@ -87,6 +88,24 @@ def comment_choices(itemID):
 
 def decision_choices(itemID):
     return [(c["communityID"], c["name"]) for c in user_communities_for(itemID)]
+
+def request_outcome(decisions, community_ids):
+    """Determine the overall outcome of an access request based on decisions."""
+    latest = {}
+    for d in decisions:  # newest first, so the first one per community is its latest
+        latest.setdefault(d["communityID"], d)
+
+    # One entry per linked community: its latest decision, or None if it hasn't decided
+    per_community = [latest.get(cid) for cid in community_ids]
+
+    if any(d and d["outcomeID"] == 3 for d in per_community):
+        return "Declined"
+    if not per_community or any(d is None or d["outcomeID"] == 1 for d in per_community):
+        return "Under review"
+    now = datetime.now()
+    if any(d["expiresAt"] and d["expiresAt"] < now for d in per_community):
+        return "Expired"
+    return "Approved"
 
 @bp.route("/admin/users")
 @role_required("Admin")
@@ -246,11 +265,18 @@ def item_assessment(itemID):
         decision_form = ReleaseDecisionForm()
         decision_form.communityID.choices = choices
 
+    requests = get_access_requests(itemID)
+    decisions = get_request_decisions(itemID)
+    community_ids = [c["communityID"] for c in communities]
+    for r in requests:
+        r["decisions"] = [d for d in decisions if d["requestID"] == r["requestID"]]
+        r["overall"] = request_outcome(r["decisions"], community_ids)
+
     return render_template("item-assessment.html", item=item, communities=communities,
                             comments=comments, comment_form=comment_form,
                             protocols=protocols, metadata_forms=metadata_forms,
                             protocol_form=protocol_form, history=history,
-                            decision_form=decision_form)
+                            decision_form=decision_form, requests=requests)
 
 @bp.route("/item-assessment/<int:itemID>/comment", methods=["POST"])
 @role_required("Admin", "Elder")

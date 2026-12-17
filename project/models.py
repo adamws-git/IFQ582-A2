@@ -243,6 +243,40 @@ def get_all_protocols():
     cur.close()
     return protocols
 
+def get_access_requests(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT ar.requestID, ar.statement, ar.requestedAt, u.firstName, u.lastName
+        FROM AccessRequest ar
+        JOIN User u ON u.userID = ar.userID
+        WHERE ar.itemID = %s
+        ORDER BY ar.requestedAt DESC
+         """,(itemID,)
+    )   
+    requests = cur.fetchall()
+    cur.close()
+    return requests
+
+def get_request_decisions(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT rd.requestID, rd.communityID, rd.outcomeID, o.outcome, rd.decidedAt,
+            rd.notes, rd.expiresAt, c.name AS communityName
+        FROM RequestDecision rd
+        JOIN AccessRequest ar ON ar.requestID = rd.requestID
+        JOIN User u ON u.userID = rd.userID
+        JOIN Community c ON c.communityID = rd.communityID
+        JOIN RequestOutcome o ON o.outcomeID = rd.outcomeID
+        WHERE ar.itemID = %s
+        ORDER BY rd.decidedAt DESC, rd.requestDecisionID DESC
+         """,(itemID,)
+    )   
+    decisions = cur.fetchall()
+    cur.close()
+    return decisions
+
 def replace_item_protocols(itemID, protocolIDs):
     cur = mysql.connection.cursor()
     try:

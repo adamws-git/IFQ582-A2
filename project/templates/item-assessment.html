@@ -235,6 +235,34 @@
               </div>
             </div>
           </section>
+          <section id="requests" class="card" aria-labelledby="requests-title">
+            <div class="card-body">
+              <div class="review-panel-heading">
+                <span class="panel-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.4-3.3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 10h7m-7 3h5"/></svg></span>
+                <h2 id="requests-title" class="panel-title mb-0">Access requests</h2>
+              </div>
+              {% if requests %}
+                <ul class="list-group list-group-flush mb-0">
+                  {% for r in requests %}
+                    <li class="list-group-item">
+                      <p class="mb-1"><strong>{{ r.firstName }} {{ r.lastName }}</strong> requested access on <time datetime="{{ r.requestedAt.isoformat() }}">{{ r.requestedAt | datetime }}</time></p>
+                      <p class="mb-1"><strong>Reason:</strong> {{ r.statement }}</p>
+                      <p class="mb-0"><strong>Overall decision:</strong> <span class="badge state-badge state-warm">{{ r.overall }}</span></p>
+                      {% if r.decisions %}
+                        <ul class="list-unstyled small mt-2 mb-0">
+                          {% for d in r.decisions %}
+                            <li><strong>{{ d.communityName }}:</strong> {{ d.outcome }} by {{ d.firstName }} {{ d.lastName }} on <time datetime="{{ d.decidedAt.isoformat() }}">{{ d.decidedAt | datetime }}</time>{% if d.expiresAt %}, until {{ d.expiresAt | datetime }}{% endif %}{% if d.notes %} (Notes: {{ d.notes }}){% endif %}</li>
+                          {% endfor %}
+                        </ul>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="text-muted-custom mb-0">No access requests recorded yet.</p>
+              {% endif %}
+            </div>
+          </section>
         </div>
       </div>
     </div>
