@@ -64,7 +64,7 @@ def login():
             session["firstName"] = user["firstName"]
             flash("Welcome back, " + user["firstName"] + "!", "success")
             return redirect(url_for("main.index"))
-        flash("Invalid email or password", "error")
+        flash("Invalid email or password", "danger")
     return render_template("login.html", form=form)
 
 def role_required(*allowed):
@@ -83,6 +83,10 @@ def user_communities_for(itemID):
         return get_item_communities(itemID)
     return get_user_item_communities(session.get("userID"), itemID)
 
+def can_assess(itemID):
+    if "Admin" in session.get("roles", []) or bool(user_communities_for(itemID)):
+        return True
+    
 def comment_choices(itemID):
     return [(0, "No community")] + [
         (c["communityID"], c["name"]) for c in user_communities_for(itemID)
@@ -163,19 +167,9 @@ def decision_approved(userID, itemID): #has the user's decision to access been a
     if not communities: # if item has no communities, then no decision on access - returns a False
         return False
 
-    latest = {} # create variable for latest decision
-    for decision in get_decision(userID, itemID):
-        if decision["communityID"] not in latest: #if no decision in there, then insert the decision (line below)
-            latest[decision["communityID"]] = decision # store the communties latest decision in 'decision'
+    community_ids = {c["communityID"] for c in communities} # create a list of community IDs
 
-    for community in communities:
-        decision = latest.get(community["communityID"]) # gets the latest decisions communityID
-        if decision is None: # if no decision, False
-            return False
-        if decision["outcomeID"] != 2: # if the decision is not 2 (approved), then false
-            return False
-
-    return True
+    return request_outcome(get_decision(userID, itemID), community_ids) == "Approved" # pass to request_outcome and return approved
 
 def item_access(item): # can the user access an item?
     if item["statusID"] == 2: # 2 is Public status
@@ -237,6 +231,10 @@ def item_assessment(itemID):
     if item is None: 
         abort(404) 
 
+    if not can_assess(itemID): # Check access first
+        flash("You don't have access to assess this item.", "warning")
+        return redirect(url_for("main.index"))
+    
     communities = get_item_communities(itemID)
     comments = get_comments(itemID)
     comment_form = CommentForm()
@@ -282,11 +280,16 @@ def item_assessment(itemID):
                             comments=comments, comment_form=comment_form,
                             protocols=protocols, metadata_forms=metadata_forms,
                             protocol_form=protocol_form, history=history,
-                            decision_form=decision_form, requests=requests)
+                            decision_form=decision_form, requests=requests
+                        )       
 
 @bp.route("/item-assessment/<int:itemID>/comment", methods=["POST"])
 @role_required("Admin", "Elder")
 def post_comment(itemID):
+    if not can_assess(itemID): # Check access first
+        flash("You don't have access to assess this item.", "warning")
+        return redirect(url_for("main.index"))
+    
     form = CommentForm()
     form.communityID.choices = comment_choices(itemID)
     if form.validate_on_submit():
@@ -304,6 +307,10 @@ def post_comment(itemID):
 @bp.route("/item-assessment/<int:itemID>/metadata/<int:communityID>", methods=["POST"])
 @role_required("Admin", "Elder")
 def update_metadata(itemID, communityID):
+    if not can_assess(itemID): # Check access first
+        flash("You don't have access to assess this item.", "warning")
+        return redirect(url_for("main.index"))
+    
     form = CulturalMetadataForm(prefix=f"c{communityID}")
     allowed = {c["communityID"] for c in user_communities_for(itemID)}
 
@@ -330,7 +337,9 @@ def protocol_choices():
 @bp.route("/item-assessment/<int:itemID>/protocols", methods=["POST"])
 @role_required("Admin", "Elder")
 def update_protocols(itemID):
-    is_admin = "Admin" in session.get("roles", [])
+    if not can_assess(itemID): # Check access first
+        flash("You don't have access to assess this item.", "warning")
+        return redirect(url_for("main.index"))
 
     # 1. Can this user edit this item's protocols at all?
     if not is_admin and not user_communities_for(itemID):
@@ -358,6 +367,10 @@ def update_protocols(itemID):
 @bp.route("/item-assessment/<int:itemID>/decision", methods=["POST"])
 @role_required("Admin", "Elder")
 def record_decision(itemID):
+    if not can_assess(itemID): # Check access first
+        flash("You don't have access to assess this item.", "warning")
+        return redirect(url_for("main.index"))
+    
     form = ReleaseDecisionForm()
     form.communityID.choices = decision_choices(itemID)
     back = url_for("main.item_assessment", itemID=itemID, _anchor="decision")
@@ -382,6 +395,10 @@ def record_decision(itemID):
 @bp.route("/item-assessment/<int:itemID>/request/<int:requestID>/decision", methods=["POST"])
 @role_required("Admin", "Elder")
 def decide_request(itemID, requestID):
+    if not can_assess(itemID): # Check access first
+        flash("You don't have access to assess this item.", "warning")
+        return redirect(url_for("main.index"))
+    
     back = url_for("main.item_assessment", itemID=itemID, _anchor="requests")
 
     if requestID not in {r["requestID"] for r in get_access_requests(itemID)}:

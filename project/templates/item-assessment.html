@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 
   {% block content %}
+  {% set badge_classes = {
+    "Pending review": "state-warm",
+    "Under review": "state-warm",
+    "Public": "state-public",
+    "Approved": "state-public",
+    "Restricted": "state-restricted",
+    "Declined": "state-restricted",
+    "Expired": "state-outline",
+  } %}
   <a class="skip-link visually-hidden-focusable" href="#main-content">Skip to main content</a>
   
   <main id="main-content" class="inner-main" tabindex="-1">
@@ -9,7 +18,7 @@
         <nav aria-label="Breadcrumb">
           <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{url_for('main.index')}}">Catalogue</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Assessment preview</li>
+            <li class="breadcrumb-item active" aria-current="page">Item assessment</li>
           </ol>
         </nav>
 
@@ -18,8 +27,8 @@
             <p class="eyebrow kicker">Collection {{item.collectionTitle}} <span aria-hidden="true">/</span> Item {{item.itemID}}</p>
             <h1 class="page-title">{{item.title}}</h1>
             <div class="d-flex flex-wrap align-items-center gap-3">
-              <span class="badge state-badge state-warm">{{item.status}}</span>
-              <a class="text-link" href="#history">See the recorded decision <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
+              <span class="badge state-badge {{ badge_classes.get(item.status, 'state-outline') }}">{{item.status}}</span>
+              <a class="text-link" href="#history">See decision history<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
             </div>
           </div>
           <div class="review-identity d-flex align-items-center gap-3">
@@ -33,7 +42,7 @@
     <div class="container inner-wrap">
       <div class="review-banner">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
-        <p class="mb-0"><strong>Restricted assessment.</strong> The proposed catalogue limits access to assigned reviewers and the nominated community decision delegate. This preview shows the same assessment before and after release.</p>
+        <p class="mb-0"><strong>Restricted assessment.</strong> This page is restricted to admins and community Elders</p>
       </div>
 
       <div class="row g-4">
@@ -73,7 +82,6 @@
                 <div class="fact-row"><dt>Item format</dt><dd>{{item.format}}</dd></div>
                 <div class="fact-row"><dt>Item status</dt><dd>{{item.status}}</dd></div>
                 <div class="fact-row"><dt>Item year</dt><dd>{% if item.circa %}c. {% endif %} {{ item.year }}</dd></div>
-                <div class="fact-row"><dt>Review opened</dt><dd><time datetime="2026-11-02T09:00:00+10:00">2 November 2026, 9:00 am AEST</time></dd></div>
               </dl>
             </div>
           </section>
@@ -84,7 +92,7 @@
                 <span class="panel-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.4-3.3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 10h7m-7 3h5"/></svg></span>
                 <h2 id="discussion-title" class="panel-title mb-0">Discussion</h2>
               </div>
-              <p class="text-muted-custom mb-3">Assigned reviewers can record Elders’ guidance or cite the restricted consultation record here.</p>
+              <p class="text-muted-custom mb-3">This discussion forms the record of how items are recorded as being suitable for public display</p>
               {% for cm in comments %}
                 <article class="comment-entry mb-3">
                   <div class="d-flex flex-wrap justify-content-between gap-1 mb-1">
@@ -196,7 +204,7 @@
                   {{ decision_form.submit(class="btn btn-cobalt") }}
                 </form>
               {% else %}
-                <p class="text-muted-custom mb-0">You can't record a decision for this item. It has no community linked, or none of yours.</p>
+                <p class="text-muted-custom mb-0">No community is linked to this item yet, so no decision can be recorded</p>
               {% endif %}
             </div>
           </section>
@@ -247,7 +255,7 @@
                     <li class="list-group-item">
                       <p class="mb-1"><strong>{{ r.firstName }} {{ r.lastName }}</strong> requested access on <time datetime="{{ r.requestedAt.isoformat() }}">{{ r.requestedAt | datetime }}</time></p>
                       <p class="mb-1"><strong>Reason:</strong> {{ r.statement }}</p>
-                      <p class="mb-0"><strong>Overall decision:</strong> <span class="badge state-badge state-warm">{{ r.overall }}</span></p>
+                      <p class="mb-0"><strong>Overall decision:</strong><span class="badge state-badge state-warm">{{ r.overall }}</span></p>
                                             {% if r.decisions %}
                         <ul class="list-unstyled small mt-2 mb-0">
                           {% for d in r.decisions %}
