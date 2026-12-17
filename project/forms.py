@@ -1,10 +1,12 @@
 from flask_wtf import FlaskForm
 from wtforms import ( 
     StringField, PasswordField, SubmitField, 
-    TextAreaField, SelectField, SelectMultipleField
+    TextAreaField, SelectField, SelectMultipleField,
+    RadioField
 )
 from wtforms.validators import (
 DataRequired, Email, Length, EqualTo, ValidationError, Optional, 
+InputRequired
 )
 from wtforms.widgets import ListWidget, CheckboxInput
 from .models import get_user_by_email, submit_access_request
@@ -60,3 +62,16 @@ class ProtocolForm(FlaskForm):
         widget=ListWidget(prefix_label=False), option_widget=CheckboxInput(),
     )
     submit = SubmitField("Save protocols")
+
+class ReleaseDecisionForm(FlaskForm):
+    communityID = SelectField("Deciding for", coerce=int)
+    outcome = RadioField(
+        "Outcome", coerce=int, validators=[InputRequired()],
+        choices=[
+            (2, "Approve: make the item public"),
+            (3, "Reject: keep the item restricted"),
+            (1, "Needs more time: hold the item for review"),
+        ],
+    )
+    notes = TextAreaField("Notes", validators=[Optional()])
+    submit = SubmitField("Record decision")

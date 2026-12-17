@@ -176,37 +176,28 @@
                 <span class="panel-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/></svg></span>
                 <h2 id="decision-title" class="panel-title mb-0">Release decision</h2>
               </div>
-              <p id="decision-help" class="text-muted-custom mb-3">Only the assigned community decision delegate can record the final decision. The catalogue keeps the item hidden while the review is pending. Public release requires the title, item type, summary and access conditions.</p>
-              <form method="dialog" aria-labelledby="decision-title" aria-describedby="decision-help">
-                <fieldset class="mb-3">
-                  <legend class="minor-title mb-2">Outcome <span class="fw-normal text-muted-custom">(required)</span></legend>
-                  <div class="row g-2">
-                    <div class="col-sm-6">
-                      <div class="form-check choice-row h-100">
-                        <input id="outcome-public" name="outcome" value="Public" class="form-check-input" type="radio" required>
-                        <label for="outcome-public" class="form-check-label"><strong>Public</strong><small>Publish approved metadata and enable permitted access.</small></label>
+              {% if decision_form %}
+                <p id="decision-help" class="text-muted-custom mb-3">Your decision is recorded with your name and the time. The item's status follows the most restrictive decision across its communities.</p>
+                <form method="post" action="{{ url_for('main.record_decision', itemID=item.itemID) }}" aria-describedby="decision-help">
+                  {{ decision_form.hidden_tag() }}
+                  {{ decision_form.communityID.label(class="form-label") }}
+                  {{ decision_form.communityID(class="form-select mb-3") }}
+                  <fieldset class="mb-3">
+                    <legend class="minor-title mb-2">Outcome</legend>
+                    {% for opt in decision_form.outcome %}
+                      <div class="form-check">
+                        {{ opt(class="form-check-input") }} {{ opt.label(class="form-check-label") }}
                       </div>
-                    </div>
-                    <div class="col-sm-6">
-                      <div class="form-check choice-row h-100">
-                        <input id="outcome-private" name="outcome" value="Private" class="form-check-input" type="radio" required>
-                        <label for="outcome-private" class="form-check-label"><strong>Private</strong><small>Keep the item out of the public catalogue.</small></label>
-                      </div>
-                    </div>
-                  </div>
-                </fieldset>
-                <div class="mb-3">
-                  <label for="consultation-ref" class="form-label">Completed consultation reference <span class="fw-normal text-muted-custom">(required)</span></label>
-                  <input id="consultation-ref" name="consultation_ref" class="form-control" type="text" value="DEMO-501" aria-describedby="consultation-help" required>
-                  <p id="consultation-help" class="form-text mb-0">Check the restricted consultation register to confirm the reference matches this item, the consultation is complete and the release conditions reflect the Elders’ guidance.</p>
-                </div>
-                <div class="mb-3">
-                  <label for="rationale" class="form-label">Decision rationale <span class="fw-normal text-muted-custom">(required)</span></label>
-                  <textarea id="rationale" name="rationale" class="form-control" rows="3" placeholder="Summarise the reasons for the outcome and its access conditions" required></textarea>
-                </div>
-                <p id="decision-lock" class="small text-muted-custom mb-3">The catalogue records the decision time and locks the discussion and proposed metadata when the decision is saved.</p>
-                <button class="btn btn-cobalt" type="button" aria-describedby="decision-lock">Record final decision <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
-              </form>
+                    {% endfor %}
+                  </fieldset>
+                  {{ decision_form.notes.label(class="form-label") }}
+                  {% if "Admin" in session.roles %}<span class="small text-muted-custom">(required for Admins: whose decision is this?)</span>{% endif %}
+                  {{ decision_form.notes(class="form-control mb-3", rows=3) }}
+                  {{ decision_form.submit(class="btn btn-cobalt") }}
+                </form>
+              {% else %}
+                <p class="text-muted-custom mb-0">You can't record a decision for this item. It has no community linked, or none of yours.</p>
+              {% endif %}
             </div>
           </section>
 

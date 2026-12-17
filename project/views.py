@@ -1,18 +1,21 @@
 from functools import wraps
-
+from werkzeug.security import generate_password_hash, check_password_hash
+from MySQLdb import Error as DatabaseError
 from flask import ( 
     Blueprint, render_template, redirect, url_for, flash, session, abort, request, current_app
     )
-from werkzeug.security import generate_password_hash, check_password_hash
-from MySQLdb import Error as DatabaseError
-
-from .forms import RegisterForm, LoginForm, AccessRequest, CommentForm, CulturalMetadataForm, ProtocolForm
-from .models import (get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, 
-                     get_item_by_id, get_item_record, get_item_communities, get_user_item_communities,
-                     get_comments, submit_access_request, add_comment, get_item_protocols,
-                     get_collection, get_collection_filters, search_collections, get_collection_items, 
-                     update_item_community, get_decision, get_all_protocols, replace_item_protocols,
-                     get_decision_history)
+from .forms import (
+    RegisterForm, LoginForm, AccessRequest, CommentForm, CulturalMetadataForm, 
+    ProtocolForm, ReleaseDecisionForm
+)
+from .models import (
+    get_user_by_email, get_user_roles, create_user, pull_collections, collection_count, 
+    get_item_by_id, get_item_record, get_item_communities, get_user_item_communities,
+    get_comments, submit_access_request, add_comment, get_item_protocols,
+    get_collection, get_collection_filters, search_collections, get_collection_items, 
+    update_item_community, get_decision, get_all_protocols, replace_item_protocols,
+    get_decision_history, record_release_decision
+    )
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -81,6 +84,9 @@ def comment_choices(itemID):
     return [(0, "No community")] + [
         (c["communityID"], c["name"]) for c in user_communities_for(itemID)
     ]
+
+def decision_choices(itemID):
+    return [(c["communityID"], c["name"]) for c in user_communities_for(itemID)]
 
 @bp.route("/admin/users")
 @role_required("Admin")
@@ -234,11 +240,17 @@ def item_assessment(itemID):
         protocol_form.protocols.choices = protocol_choices()
 
     history = get_decision_history(itemID)
+    decision_form = None
+    choices = decision_choices(itemID)
+    if choices:
+        decision_form = ReleaseDecisionForm()
+        decision_form.communityID.choices = choices
 
     return render_template("item-assessment.html", item=item, communities=communities,
                             comments=comments, comment_form=comment_form,
                             protocols=protocols, metadata_forms=metadata_forms,
-                            protocol_form=protocol_form, history=history)
+                            protocol_form=protocol_form, history=history,
+                            decision_form=decision_form)
 
 @bp.route("/item-assessment/<int:itemID>/comment", methods=["POST"])
 @role_required("Admin", "Elder")
@@ -310,6 +322,30 @@ def update_protocols(itemID):
     replace_item_protocols(itemID, chosen)
     flash("Cultural protocols updated", "success")
     return redirect(url_for("main.item_assessment", itemID=itemID, _anchor="metadata"))
+
+@bp.route("/item-assessment/<int:itemID>/decision", methods=["POST"])
+@role_required("Admin", "Elder")
+def record_decision(itemID):
+    form = ReleaseDecisionForm()
+    form.communityID.choices = decision_choices(itemID)
+    back = url_for("main.item_assessment", itemID=itemID, _anchor="decision")
+
+    if not form.validate_on_submit():
+        flash("Please choose a community and an outcome.", "danger")
+        return redirect(back)
+
+    notes = (form.notes.data or "").strip() or None
+
+    if "Admin" in session.get("roles", []) and not notes:
+        flash("Admins must add notes saying whose decision this is.", "danger")
+        return redirect(back)
+
+    new_status = record_release_decision(
+        itemID, session["userID"], form.communityID.data, form.outcome.data, notes
+    )
+    status_names = {1: "Pending review", 2: "Public", 3: "Restricted"}
+    flash(f"Decision recorded. The item is now {status_names[new_status]}.", "success")
+    return redirect(back)
 
 @bp.route("/logout")
 def logout():

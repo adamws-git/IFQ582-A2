@@ -276,6 +276,46 @@ def get_decision_history(itemID):
     cur.close()
     return decisions
 
+def record_release_decision(itemID, userID, communityID, statusID, notes):
+    cur = mysql.connection.cursor()
+    try:
+        cur.execute(
+            "INSERT INTO AccessDecision (itemID, userID, communityID, outcomeStatusID, notes) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            (itemID, userID, communityID, statusID, notes),
+        )
+        cur.execute(
+            """
+            SELECT ic.communityID,
+                   (SELECT ad.outcomeStatusID
+                    FROM AccessDecision ad
+                    WHERE ad.itemID = ic.itemID AND ad.communityID = ic.communityID
+                    ORDER BY ad.date DESC, ad.decisionID DESC
+                    LIMIT 1) AS latest
+            FROM ItemCommunity ic
+            WHERE ic.itemID = %s
+            """, (itemID,)
+        )
+        latest = [row["latest"] for row in cur.fetchall()]
+
+        # 3. Most restrictive wins logic:
+        if 3 in latest:
+            new_status = 3 # any no is a no
+        elif not latest or None in latest or 1 in latest:
+            new_status = 1 # no communities yet, someone hasn't decided, or someone has asked for more time
+        else:
+            new_status = 2 # everyone approves
+
+        # 4. Update the item
+        cur.execute("UPDATE Item SET statusID = %s WHERE itemID = %s", (new_status, itemID))
+        mysql.connection.commit()
+        return new_status
+    except Exception:
+        mysql.connection.rollback()
+        raise
+    finally:
+        cur.close()
+
 def update_item_community(itemID, communityID, traditionalName, communityDescription):
     cur = mysql.connection.cursor()
     cur.execute(
@@ -337,3 +377,4 @@ def get_decision(userID, itemID):
     decision = cur.fetchall()
     cur.close()
     return decision
+
