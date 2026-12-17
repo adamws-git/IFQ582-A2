@@ -11,7 +11,8 @@ from .models import (get_user_by_email, get_user_roles, create_user, pull_collec
                      get_item_by_id, get_item_record, get_item_communities, get_user_item_communities,
                      get_comments, submit_access_request, add_comment, get_item_protocols,
                      get_collection, get_collection_filters, search_collections, get_collection_items, 
-                     update_item_community, get_decision, get_all_protocols, replace_item_protocols)
+                     update_item_community, get_decision, get_all_protocols, replace_item_protocols,
+                     get_decision_history)
 
 PUBLIC_USER_ROLE_ID = 4
 
@@ -232,10 +233,12 @@ def item_assessment(itemID):
         protocol_form = ProtocolForm(data={"protocols": [p["protocolID"] for p in protocols]})
         protocol_form.protocols.choices = protocol_choices()
 
+    history = get_decision_history(itemID)
+
     return render_template("item-assessment.html", item=item, communities=communities,
                             comments=comments, comment_form=comment_form,
                             protocols=protocols, metadata_forms=metadata_forms,
-                            protocol_form=protocol_form)
+                            protocol_form=protocol_form, history=history)
 
 @bp.route("/item-assessment/<int:itemID>/comment", methods=["POST"])
 @role_required("Admin", "Elder")

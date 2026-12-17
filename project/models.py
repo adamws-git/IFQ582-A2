@@ -259,6 +259,23 @@ def replace_item_protocols(itemID, protocolIDs):
     finally:
         cur.close()
 
+def get_decision_history(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT ad.date, ad.notes, u.firstName, u.lastName, c.name AS communityName, s.status
+        FROM AccessDecision ad
+        JOIN User u ON u.userID = ad.userID
+        JOIN Community c on c.communityID = ad.communityID
+        JOIN AccessStatus s on s.statusID = ad.outcomeStatusID
+        WHERE ad.itemID = %s
+        ORDER BY ad.date DESC, ad.decisionID DESC
+         """,(itemID,)
+    )   
+    decisions = cur.fetchall()
+    cur.close()
+    return decisions
+
 def update_item_community(itemID, communityID, traditionalName, communityDescription):
     cur = mysql.connection.cursor()
     cur.execute(

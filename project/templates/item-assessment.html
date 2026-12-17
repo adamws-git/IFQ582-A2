@@ -210,51 +210,38 @@
             </div>
           </section>
 
-          <section id="recorded-decision" class="card recorded-card" aria-labelledby="recorded-title" tabindex="-1">
-            <div class="recorded-header">
-              <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
-                <div>
-                  <p class="eyebrow mb-2">After release</p>
-                  <h2 id="recorded-title" class="panel-title mb-0">Recorded decision</h2>
-                </div>
-                <span class="badge state-badge state-public">Public</span>
-              </div>
-            </div>
+          <section id="history" class="card" aria-labelledby="history-title" tabindex="-1">
             <div class="card-body">
-              <dl class="record-facts decision-facts">
-                <div class="fact-row"><dt>Recorded by</dt><dd>Demo Delegate <span class="text-muted-custom">· Community decision delegate</span></dd></div>
-                <div class="fact-row"><dt>Decision time</dt><dd><time datetime="2026-11-05T11:00:00+10:00">5 November 2026, 11:00 am AEST</time></dd></div>
-                <div class="fact-row"><dt>Consultation reference</dt><dd>DEMO-501</dd></div>
-                <div class="fact-row"><dt>Rationale</dt><dd>Publish approved text only.</dd></div>
-              </dl>
-
-              <div class="locked-records">
-                <p class="locked-note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg> Metadata and discussion are read-only.</p>
-                <details class="locked-details" open>
-                  <summary>Approved metadata</summary>
-                  <dl class="record-facts">
-                    <div class="fact-row"><dt>Public title</dt><dd>Campus exhibition poster</dd></div>
-                    <div class="fact-row"><dt>Item type</dt><dd>Poster</dd></div>
-                    <div class="fact-row"><dt>Summary</dt><dd>Poster advertising a campus exhibition.</dd></div>
-                    <div class="fact-row"><dt>Provenance</dt><dd>Donated by the fictional exhibition organisers.</dd></div>
-                    <div class="fact-row"><dt>Cultural note</dt><dd>Ask library staff about permissions before reproducing.</dd></div>
-                    <div class="fact-row"><dt>Access conditions</dt><dd>In-library viewing by appointment; no online image.</dd></div>
-                    <div class="fact-row"><dt>Online image</dt><dd>Withheld</dd></div>
-                    <div class="fact-row"><dt>Viewing requests</dt><dd>Permitted</dd></div>
-                  </dl>
-                </details>
-                <details class="locked-details">
-                  <summary>Consultation discussion</summary>
-                  <article class="comment-entry mt-2" aria-label="Recorded discussion entry by Demo Delegate">
-                    <div class="d-flex flex-wrap justify-content-between gap-1 mb-1">
-                      <p class="mb-0"><strong>Demo Delegate</strong> <span class="small text-muted-custom">· Decision delegate</span></p>
-                      <time datetime="2026-11-03T10:00:00+10:00">3 November 2026, 10:00 am AEST</time>
-                    </div>
-                    <p class="mb-0">Record the consultation outcome: appointment requests are permitted; no online image.</p>
-                  </article>
-                </details>
+              <div class="review-panel-heading">
+                <span class="panel-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span>
+                <h2 id="history-title" class="panel-title mb-0">Decision history</h2>
               </div>
-              <a class="btn btn-outline-cobalt mt-4" a href="{{url_for('main.item', itemID=item['itemID'])}}">View the public item record <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg></a>
+              <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col">Community</th>
+                      <th scope="col">Decision</th>
+                      <th scope="col">Recorded by</th>
+                      <th scope="col">Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for d in history %}
+                      <tr>
+                        <td><time datetime="{{ d.date.isoformat() }}">{{ d.date | datetime }}</time></td>
+                        <td>{{ d.communityName }}</td>
+                        <td>{{ d.status }}</td>
+                        <td>{{ d.firstName }} {{ d.lastName }}</td>
+                        <td>{{ d.notes or "—" }}</td>
+                      </tr>
+                    {% else %}
+                      <tr><td colspan="5" class="text-muted-custom">No decisions recorded yet.</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </section>
         </div>
