@@ -48,7 +48,7 @@
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
-      <div class="alert alert-{{ category }}" role="alert" width="50%">{{ message }}</div>
+      <div class="alert alert-{{ category }} container mt-3" role="alert">{{ message }}</div>
     {% endfor %}
   {% endwith %}
   
@@ -58,7 +58,7 @@
 
   
   <!-- Footer -->
-
+<br />
   <footer class="site-footer mt-auto">
     <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
       <a class="brand" href="{{ url_for('main.index') }}">
