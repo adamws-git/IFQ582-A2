@@ -1,3 +1,7 @@
+This is a fully developed web application for Assignment 2 IFQ582
+
+By Jamie Dodd, Adam Smith and Wendy Vu
+
 To start:
 
 Initialise database
