@@ -12,7 +12,6 @@
           <a class="btn btn-lime" href="#catalogue">Browse the catalogue <span class="button-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></span></a>
         </div>
         <div class="col-lg-6 hero-media position-relative">
-          <!-- AI-generated architectural illustration of a fictional library reading room. -->
           <img class="hero-picture" src="{{url_for('static', filename='img/reading-room.webp')}}" alt="" width="1280" height="853">
         </div>
       </div>
@@ -25,27 +24,28 @@
         </div>
         <p class="record-count mb-0">{{ count }} Collections Available</p>
       </div>
+      <br />
       <div class="row g-3 g-lg-4">
-<section class="container">
-  {% if collections %}
-    <div class="row g-3 g-lg-4">
-      {% for collection in collections %}
-        <div class="col-12 col-md-6 col-lg-4">
-          <article class="card h-100">
-            <div class="card-body">
-              <h3>{{ collection['title'] }}</h3>
-              {% if collection['description'] %}<p>{{ collection['description'] }}</p>{% endif %}
+        <section class="container">
+          {% if collections %}
+            <div class="row g-3 g-lg-4">
+              {% for collection in collections %}
+                <div class="col-12 col-md-6 col-lg-4">
+                  <article class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                      <h3>{{ collection['title'] }}</h3>
+                      {% if collection['description'] %}<p>{{ collection['description'] }}</p>{% endif %}
 
-              <a href="{{ url_for('main.collection_items', collectionID=collection.collectionID) }}">View collection</a>
+                      <a class="btn btn-primary mt-auto align-self-start" href="{{ url_for('main.collection_items', collectionID=collection.collectionID) }}">View collection</a>
+                    </div>
+                  </article>
+                </div>
+              {% endfor %}
             </div>
-          </article>
-        </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <p>No collections found in database.</p>
-  {% endif %}
-</section>
+          {% else %}
+            <p>No collections found in database.</p>
+          {% endif %}
+        </section>
       </div>
     </section>
 
@@ -53,4 +53,3 @@
   </main>
 
   {% endblock %}
-</html>
