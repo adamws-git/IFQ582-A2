@@ -2,9 +2,12 @@ To start:
 
 Initialise database
 
-mysql -u root < project/database
+mysql -u root -p library < schema.sql     #this adds the schema for db
+mysql -u root -p library < seed.sql       # this adds sample data values
 
-python -m venv venv
+password: password
+
+python3 -m venv venv
 
 source venv/bin/activate
 
