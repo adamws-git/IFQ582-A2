@@ -398,12 +398,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .review-masthead .text-link { color: #eef1ff; font-size: .91rem; }
 .review-masthead .text-link:focus-visible { outline-color: var(--lime); }
 .breadcrumb {
-  --bs-breadcrumb-divider-color: #e4eaff;
-  --bs-breadcrumb-item-active-color: #e4eaff;
+  --bs-breadcrumb-divider-color: black;
+  --bs-breadcrumb-item-active-color: black;
   --bs-breadcrumb-margin-bottom: clamp(1.45rem, 3vw, 2.4rem);
   font-size: .86rem;
 }
-.breadcrumb a { color: var(--white); text-underline-offset: .21em; }
+.breadcrumb a { color: var(black); text-underline-offset: .21em; }
 .page-heading .page-title { max-width: 22ch; }
 .review-heading .page-title { font-size: clamp(2.55rem, 5vw, 4.45rem); max-width: 20ch; }
 .inner-wrap { padding-top: clamp(1.5rem, 3vw, 2.65rem); }
@@ -447,7 +447,18 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   background: #eff8cf;
   border-radius: .65rem;
 }
-.cultural-note .panel-icon { background: var(--lime); color: var(--ink); }
+
+.elder-admin-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .85rem;
+  padding: .8rem .9rem;
+  background: lightblue;
+  border-radius: .65rem;
+}
+
+.cultural-note .panel-icon .elder-admin-note { background: var(--lime); color: var(--ink); }
 .request-card { border-top: 4px solid var(--cobalt); box-shadow: 0 10px 28px rgb(38 64 171 / .07); }
 
 .form-label { margin-bottom: .3rem; font-weight: 700; font-size: .91rem; }

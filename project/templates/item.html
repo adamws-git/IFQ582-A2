@@ -77,6 +77,16 @@
 
           {% endif %}
         </div>
+
+        <!-- If user is elder or admin, show link to item assessment page -->
+           {% if 'Elder' in session.get('roles',[]) or 'Admin' in session.get('roles',[]) %}
+           <div class="elder-admin-note">
+            <h3>Item Assessment</h3>
+            <a class="btn btn-secondary" href="{{url_for('main.item_assessment', itemID=item.itemID)}}">Assess Item</a>
+            <p>As an Elder or Admin, you are eligible to assess this item's details and access.</p>
+           </div>
+           {% endif %}
+
         <!-- If the user has access already, the access request form does not show -->
         {% if access == "limited" %}
         <div class="col-lg-5">
