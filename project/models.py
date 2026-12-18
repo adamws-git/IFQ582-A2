@@ -1,5 +1,3 @@
-from flask import session
-
 from . import mysql
 
 def get_user_by_email(email):
@@ -57,7 +55,7 @@ def remove_roles(userID, roleID): # gonna need an admin page to manage user role
 def get_item_communities(itemID):
     cur = mysql.connection.cursor()
     cur.execute(
-        "SELECT c.communityID, c.name "
+        "SELECT c.communityID, c.name, ic.relationshipType, ic.traditionalName, ic.communityDescription "
         "FROM ItemCommunity ic "
         "JOIN Community c ON c.communityID = ic.communityID "
         "WHERE ic.itemID = %s",
@@ -215,6 +213,163 @@ def get_item_record(itemID):
     cur.close()
     return item
 
+def get_item_protocols(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT icp.protocolID, cp.label, cp.description
+        FROM ItemCulturalProtocol icp
+        JOIN CulturalProtocol cp ON icp.protocolID = cp.protocolID
+        WHERE icp.itemID = %s
+        ORDER BY cp.label
+         """,(itemID,)
+    )   
+    protocols = cur.fetchall()
+    cur.close()
+    return protocols
+
+def get_all_protocols():
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT protocolID, label
+        FROM CulturalProtocol
+        ORDER BY label
+         """
+    )   
+    protocols = cur.fetchall()
+    cur.close()
+    return protocols
+
+def get_access_requests(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT ar.requestID, ar.statement, ar.requestedAt, u.firstName, u.lastName
+        FROM AccessRequest ar
+        JOIN User u ON u.userID = ar.userID
+        WHERE ar.itemID = %s
+        ORDER BY ar.requestedAt DESC
+         """,(itemID,)
+    )   
+    requests = cur.fetchall()
+    cur.close()
+    return requests
+
+def get_request_decisions(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT rd.requestID, rd.communityID, rd.outcomeID, o.outcome, rd.decidedAt,
+            rd.notes, rd.expiresAt, u.firstName, u.lastName, c.name AS communityName
+        FROM RequestDecision rd
+        JOIN AccessRequest ar ON ar.requestID = rd.requestID
+        JOIN User u ON u.userID = rd.userID
+        JOIN Community c ON c.communityID = rd.communityID
+        JOIN RequestOutcome o ON o.outcomeID = rd.outcomeID
+        WHERE ar.itemID = %s
+        ORDER BY rd.decidedAt DESC, rd.requestDecisionID DESC
+         """,(itemID,)
+    )   
+    decisions = cur.fetchall()
+    cur.close()
+    return decisions
+
+def record_request_decision(requestID, userID, communityID, outcomeID, notes, expiresAt):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        "INSERT INTO RequestDecision (requestID, userID, communityID, outcomeID, notes, expiresAt) "
+        "VALUES (%s, %s, %s, %s, %s, %s)",
+        (requestID, userID, communityID, outcomeID, notes, expiresAt),
+    )
+    mysql.connection.commit()
+    cur.close()
+
+def replace_item_protocols(itemID, protocolIDs):
+    cur = mysql.connection.cursor()
+    try:
+        cur.execute("DELETE FROM ItemCulturalProtocol WHERE itemID = %s", (itemID,))
+        if protocolIDs:
+            cur.executemany(
+                "INSERT INTO ItemCulturalProtocol (itemID, protocolID) VALUES (%s, %s)",
+                [(itemID, pid) for pid in protocolIDs]
+            )
+        mysql.connection.commit()
+    except Exception:
+        mysql.connection.rollback()
+        raise
+    finally:
+        cur.close()
+
+def get_decision_history(itemID):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        SELECT ad.date, ad.notes, u.firstName, u.lastName, c.name AS communityName, s.status
+        FROM AccessDecision ad
+        JOIN User u ON u.userID = ad.userID
+        JOIN Community c on c.communityID = ad.communityID
+        JOIN AccessStatus s on s.statusID = ad.outcomeStatusID
+        WHERE ad.itemID = %s
+        ORDER BY ad.date DESC, ad.decisionID DESC
+         """,(itemID,)
+    )   
+    decisions = cur.fetchall()
+    cur.close()
+    return decisions
+
+def record_release_decision(itemID, userID, communityID, statusID, notes):
+    cur = mysql.connection.cursor()
+    try:
+        cur.execute(
+            "INSERT INTO AccessDecision (itemID, userID, communityID, outcomeStatusID, notes) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            (itemID, userID, communityID, statusID, notes),
+        )
+        cur.execute(
+            """
+            SELECT ic.communityID,
+                   (SELECT ad.outcomeStatusID
+                    FROM AccessDecision ad
+                    WHERE ad.itemID = ic.itemID AND ad.communityID = ic.communityID
+                    ORDER BY ad.date DESC, ad.decisionID DESC
+                    LIMIT 1) AS latest
+            FROM ItemCommunity ic
+            WHERE ic.itemID = %s
+            """, (itemID,)
+        )
+        latest = [row["latest"] for row in cur.fetchall()]
+
+        # 3. Most restrictive wins logic:
+        if 3 in latest:
+            new_status = 3 # any no is a no
+        elif not latest or None in latest or 1 in latest:
+            new_status = 1 # no communities yet, someone hasn't decided, or someone has asked for more time
+        else:
+            new_status = 2 # everyone approves
+
+        # 4. Update the item
+        cur.execute("UPDATE Item SET statusID = %s WHERE itemID = %s", (new_status, itemID))
+        mysql.connection.commit()
+        return new_status
+    except Exception:
+        mysql.connection.rollback()
+        raise
+    finally:
+        cur.close()
+
+def update_item_community(itemID, communityID, traditionalName, communityDescription):
+    cur = mysql.connection.cursor()
+    cur.execute(
+        """
+        UPDATE ItemCommunity
+        SET traditionalName = %s, communityDescription = %s
+        WHERE itemID = %s AND communityID = %s
+        """, (traditionalName, communityDescription, itemID, communityID)
+    )   
+    mysql.connection.commit()
+    cur.close()
+
 def get_comments(itemID):
     cur = mysql.connection.cursor()
     cur.execute(
@@ -264,3 +419,4 @@ def get_decision(userID, itemID):
     decision = cur.fetchall()
     cur.close()
     return decision
+
