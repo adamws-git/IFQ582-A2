@@ -67,7 +67,7 @@ def login():
         flash("Invalid email or password", "danger")
     return render_template("login.html", form=form)
 
-def role_required(*allowed):
+def role_required(*allowed): # Decorator that limits a route to users holding at least one of the given roles.
     def decorator(view):
         @wraps(view)
         def wrapped_view(*args, **kwargs):
@@ -113,7 +113,7 @@ def request_outcome(decisions, community_ids):
         return "Expired"
     return "Approved"
 
-@bp.route("/admin/users")
+@bp.route("/admin/users") # This would be required to adminster changing users over time, but is not a requirement at this stage.
 @role_required("Admin")
 def manage_users():
     return "User management coming soon"
@@ -234,7 +234,8 @@ def item_assessment(itemID):
     if not can_assess(itemID): # Check access first
         flash("You don't have access to assess this item.", "warning")
         return redirect(url_for("main.index"))
-    
+
+    # Handle functionality built mostly in models.py
     communities = get_item_communities(itemID)
     comments = get_comments(itemID)
     comment_form = CommentForm()
@@ -290,7 +291,7 @@ def post_comment(itemID):
         flash("You don't have access to assess this item.", "warning")
         return redirect(url_for("main.index"))
     
-    form = CommentForm()
+    form = CommentForm() # build comment form
     form.communityID.choices = comment_choices(itemID)
     if form.validate_on_submit():
         add_comment(
@@ -311,14 +312,14 @@ def update_metadata(itemID, communityID):
         flash("You don't have access to assess this item.", "warning")
         return redirect(url_for("main.index"))
     
-    form = CulturalMetadataForm(prefix=f"c{communityID}")
+    form = CulturalMetadataForm(prefix=f"c{communityID}") # Build metadata form
     allowed = {c["communityID"] for c in user_communities_for(itemID)}
 
-    if communityID not in allowed:
+    if communityID not in allowed: # Handle permissions
         flash("You don't have permission to edit that community's metadata.", "danger")
         return redirect(url_for("main.item_assessment", itemID=itemID))
     
-    if form.validate_on_submit():
+    if form.validate_on_submit(): # Handle form submission
         update_item_community(
             itemID,
             communityID,
@@ -331,7 +332,7 @@ def update_metadata(itemID, communityID):
         flash("Please check the metadata fields.", "danger")
     return redirect(url_for("main.item_assessment", itemID=itemID))
 
-def protocol_choices():
+def protocol_choices(): # Manage protocols
     return [(p["protocolID"], p["label"]) for p in get_all_protocols()]
 
 @bp.route("/item-assessment/<int:itemID>/protocols", methods=["POST"])
@@ -341,25 +342,26 @@ def update_protocols(itemID):
         flash("You don't have access to assess this item.", "warning")
         return redirect(url_for("main.index"))
 
-    # 1. Can this user edit this item's protocols at all?
+    # Handle permissions for these protocols
+    is_admin = "Admin" in session.get("roles", [])
     if not is_admin and not user_communities_for(itemID):
         flash("You don't have permission to edit this item's protocols.", "danger")
         return redirect(url_for("main.item_assessment", itemID=itemID))
 
-    # 2. Build the form and check what was posted
+    # Build the form and check what was posted
     form = ProtocolForm()
     form.protocols.choices = protocol_choices()
     if not form.validate_on_submit():
         flash("There was an error updating the protocols.", "danger")
         return redirect(url_for("main.item_assessment", itemID=itemID, _anchor="metadata"))
 
-    # 3. Rule - Elders can add but not remove
+    # Rule - Elders can add but not remove (protects against editing between communinities)
     current = {p["protocolID"] for p in get_item_protocols(itemID)}
     chosen = set(form.protocols.data)
     if not is_admin:
         chosen |= current
 
-    # 4. Save all
+    # Save all
     replace_item_protocols(itemID, chosen)
     flash("Cultural protocols updated", "success")
     return redirect(url_for("main.item_assessment", itemID=itemID, _anchor="metadata"))
@@ -371,7 +373,7 @@ def record_decision(itemID):
         flash("You don't have access to assess this item.", "warning")
         return redirect(url_for("main.index"))
     
-    form = ReleaseDecisionForm()
+    form = ReleaseDecisionForm() # Build decision form
     form.communityID.choices = decision_choices(itemID)
     back = url_for("main.item_assessment", itemID=itemID, _anchor="decision")
 
@@ -381,11 +383,12 @@ def record_decision(itemID):
 
     notes = (form.notes.data or "").strip() or None
 
-    if "Admin" in session.get("roles", []) and not notes:
+    if "Admin" in session.get("roles", []) and not notes: # Admins are allowed to record a decision, but they must be acting on someone's instructions
         flash("Admins must add notes saying whose decision this is.", "danger")
         return redirect(back)
 
-    new_status = record_release_decision(
+    # Record the decision and notify user
+    new_status = record_release_decision( 
         itemID, session["userID"], form.communityID.data, form.outcome.data, notes
     )
     status_names = {1: "Pending review", 2: "Public", 3: "Restricted"}
@@ -401,13 +404,16 @@ def decide_request(itemID, requestID):
     
     back = url_for("main.item_assessment", itemID=itemID, _anchor="requests")
 
+    # Check requestID
     if requestID not in {r["requestID"] for r in get_access_requests(itemID)}:
         flash("That access request does not belong to this item.", "danger")
         return redirect(url_for("main.item_assessment", itemID=itemID, _anchor="requests"))
 
+    # Build form
     form = RequestDecisionForm(prefix=f"r{requestID}")
     form.communityID.choices = decision_choices(itemID)
 
+    # Notify user on any issues with the form
     if not form.validate_on_submit():
         flash("Please choose a community and an outcome.", "danger")
         return redirect(back)

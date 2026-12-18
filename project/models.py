@@ -40,13 +40,13 @@ def get_user_roles(userID):
     cur.close()
     return roles
 
-def assign_roles(userID, roleID): # gonna need an admin page to manage user roles.
+def assign_roles(userID, roleID): # This would be required to administer the site, but is not a requirement at this stage
     cur = mysql.connection.cursor()
     cur.execute("INSERT IGNORE INTO UserRole (userID, roleID) VALUES (%s, %s)", (userID, roleID))
     mysql.connection.commit()
     cur.close()
 
-def remove_roles(userID, roleID): # gonna need an admin page to manage user roles. 
+def remove_roles(userID, roleID): # This would be required to administer the site, but is not a requirement at this stage
     cur = mysql.connection.cursor()
     cur.execute("DELETE FROM UserRole WHERE userID = %s AND roleID = %s", (userID, roleID))
     mysql.connection.commit()
