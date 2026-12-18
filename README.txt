@@ -6,10 +6,8 @@ To start:
 
 Initialise database
 
-mysql -u root -p library < schema.sql     #this adds the schema for db
-mysql -u root -p library < seed.sql       # this adds sample data values
-
-password: password
+mysql -u root library < schema.sql     #this adds the schema for db
+mysql -u root library < seed.sql       # this adds sample data values
 
 python3 -m venv venv
 
