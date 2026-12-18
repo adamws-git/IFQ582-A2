@@ -118,7 +118,12 @@ VALUES
     (7, 6, 2, 'Language word list', 'Handwritten list of words with English meanings.', 'Unknown', 1975, FALSE, 'Manuscript', 'item007.jpg'),
     (8, 8, 3, 'Oral history interview', 'Interview about family history and Country.', 'Interviewed by L. Grant', 1988, FALSE, 'Sound recording', 'item008.jpg'),
     (9, 9, 1, 'Letter to the mission superintendent', 'Letter asking for the return of personal belongings.', 'Unknown', 1939, FALSE, 'Letter', 'item009.jpg'),
-    (10, 2, 1, 'Photograph, cattle station workers', 'Photograph of stockmen at a cattle station.', 'Unknown photographer', 1955, FALSE, 'Photograph', 'item010.jpg');
+    (10, 2, 1, 'Photograph, cattle station workers', 'Photograph of stockmen at a cattle station.', 'Unknown photographer', 1955, FALSE, 'Photograph', 'item010.jpg'),
+    (11, 5, 2, 'Mission school teacher''s diary', 'Daily diary kept by a teacher at the mission school.', 'Unknown', 1931, FALSE, 'Manuscript', 'item011.jpg'),
+    (12, 3, 3, 'Fibre dilly bag', 'Small carry bag woven from plant fibre.', 'Unknown maker', 1940, TRUE, 'Physical object', 'item012.jpg'),
+    (13, 10, 1, 'Language picture cards', 'Set of picture cards for teaching words to children.', 'Produced with Community J', 1994, FALSE, 'Printed material', 'item013.jpg'),
+    (14, 8, 2, 'Oral history, droving days', 'Interview about droving cattle along the stock routes.', 'Interviewed by L. Grant', 1991, FALSE, 'Sound recording', 'item014.jpg'),
+    (15, 7, 3, 'Ground stone axe head', 'Stone axe head ground to a sharp edge.', 'Unknown maker', 1900, TRUE, 'Physical object', 'item015.jpg');
 
 -- ---------------------------------------------------------------------
 -- Junction tables
@@ -128,7 +133,7 @@ INSERT INTO UserRole (userID, roleID)
 VALUES
     (1, 1),
     (2, 3),
-    (3, 3), 
+    (3, 3),
     (3, 2),
     (4, 2),
     (5, 2),
@@ -169,7 +174,16 @@ VALUES
     (5, 6, 'Associated', NULL, NULL),
     (6, 2, 'Custodian', NULL, NULL),
     (7, 7, 'Custodian', '[Traditional name]', '[Community G''s account of the word list]'),
-    (8, 1, 'Custodian', NULL, NULL);
+    (8, 1, 'Custodian', NULL, NULL),
+    (11, 8, 'Custodian', '[Traditional name]', '[Community H''s account of the diary]'),
+    (11, 9, 'Associated', NULL, NULL),
+    (12, 6, 'Custodian', '[Traditional name]', '[Community F''s account of the bag]'),
+    (12, 7, 'Associated', NULL, '[Community G''s account of the bag]'),
+    (13, 10, 'Custodian', '[Traditional name]', '[Community J''s account of the cards]'),
+    (13, 3, 'Associated', NULL, NULL),
+    (14, 4, 'Custodian', NULL, '[Community D''s account of the interview]'),
+    (15, 2, 'Custodian', NULL, NULL),
+    (15, 5, 'Associated', NULL, '[Community E''s account of the axe head]');
 
 INSERT INTO ItemCulturalProtocol (itemID, protocolID)
 VALUES
@@ -182,7 +196,16 @@ VALUES
     (7, 7),
     (8, 3),
     (8, 5),
-    (9, 10);
+    (9, 10),
+    (11, 1),
+    (11, 7),
+    (12, 3),
+    (12, 5),
+    (13, 7),
+    (13, 10),
+    (14, 1),
+    (14, 6),
+    (15, 5);
 
 -- ---------------------------------------------------------------------
 -- History tables
@@ -199,7 +222,16 @@ VALUES
     (7, 5, 8, 5, 2, '2026-05-05 13:20:00', 'Approved by Community E.'),
     (8, 6, 5, 2, 1, '2026-05-12 15:00:00', 'Need more time to find out where this came from.'),
     (9, 7, 10, 7, 2, '2026-06-10 09:45:00', 'Approved. Please credit the community.'),
-    (10, 8, 4, 1, 3, '2026-06-18 14:10:00', 'Community use only. Women''s knowledge.');
+    (10, 8, 4, 1, 3, '2026-06-18 14:10:00', 'Community use only. Women''s knowledge.'),
+    (11, 11, 4, 8, 2, '2026-07-06 10:00:00', 'Approved. Please include our name for the diary.'),
+    (12, 11, 3, 9, 2, '2026-07-14 13:30:00', 'Approved for display.'),
+    (13, 12, 10, 7, 2, '2026-08-04 09:20:00', 'Happy for this to be shown.'),
+    (14, 12, 9, 6, 3, '2026-08-11 15:00:00', 'Women''s object. Not for public display.'),
+    (15, 13, 6, 3, 2, '2026-09-03 11:10:00', 'Approved for teaching use.'),
+    (16, 13, 1, 10, 1, '2026-09-17 14:25:00', 'Recorded on behalf of a Community J Elder after a phone call. They want to check the spellings before deciding.'),
+    (17, 14, 7, 4, 2, '2026-10-01 10:40:00', 'Approved, but not for commercial use.'),
+    (18, 15, 8, 5, 2, '2026-10-14 09:05:00', 'Approved by Community E.'),
+    (19, 15, 5, 2, 3, '2026-10-20 16:30:00', 'Not to be shown until our Elders know how it left Country.');
 
 INSERT INTO Comment (commentID, userID, communityID, itemID, body, postedAt)
 VALUES
@@ -212,7 +244,12 @@ VALUES
     (7, 2, NULL, 5, 'Community F, this item is waiting on your review.', '2026-05-20 11:00:00'),
     (8, 9, 6, 5, 'We''ll discuss this at our next meeting.', '2026-05-22 15:10:00'),
     (9, 5, 2, 1, 'Family have agreed. We''ll record our decision today.', '2026-06-01 08:45:00'),
-    (10, 3, NULL, 9, 'No community is linked to this item yet. We''re researching where it came from.', '2026-06-25 09:30:00');
+    (10, 3, NULL, 9, 'No community is linked to this item yet. We''re researching where it came from.', '2026-06-25 09:30:00'),
+    (11, 2, NULL, 12, 'This item is linked to Communities F and G. Please share any questions here before recording your decision.', '2026-07-30 09:00:00'),
+    (12, 9, 6, 12, 'This bag belongs to the women. We''ll record our decision once we have spoken with them.', '2026-08-06 14:15:00'),
+    (13, 6, 3, 13, 'Some of the words on these cards are spelt differently in our community.', '2026-09-02 16:40:00'),
+    (14, 1, NULL, 13, 'Community J doesn''t have an Elder account yet. I''ll record their decision after speaking with them by phone.', '2026-09-10 10:00:00'),
+    (15, 5, 2, 15, 'We''d like to know who collected this axe head and when.', '2026-10-18 11:30:00');
 
 INSERT INTO AccessRequest (requestID, itemID, userID, requestedAt, statement)
 VALUES
@@ -225,7 +262,11 @@ VALUES
     (7,  6,  15, '2026-10-05 09:00:00', 'I''m a woodworker and would like to study how the shield was carved.'),
     (8,  8,  15, '2026-10-21 12:00:00', 'I''d like to hear the interview for a university research project on family histories.'),
     (9,  10, 14, '2026-11-20 10:10:00', 'My great-grandfather worked as a stockman and may be in this photograph.'),
-    (10, 3,  9,  '2026-11-28 13:30:00', 'Our community may share songs with Community D. I''d like to hear the recording to compare.');
+    (10, 3,  9,  '2026-11-28 13:30:00', 'Our community may share songs with Community D. I''d like to hear the recording to compare.'),
+    (11, 12, 14, '2026-09-05 10:30:00', 'I''m a weaver and would like to see how this bag was made.'),
+    (12, 15, 15, '2026-11-03 14:00:00', 'I''m writing a thesis on stone tools and would like to examine this axe head.'),
+    (13, 15, 6,  '2026-11-10 09:15:00', 'Our community may have made axes like this one. Our Elders would like to compare it.'),
+    (14, 13, 14, '2026-12-01 13:45:00', 'I teach at a local school and would like to use these cards in class.');
 
 INSERT INTO RequestDecision (requestDecisionID, requestID, communityID, userID, outcomeID, decidedAt, notes, expiresAt)
 VALUES
@@ -238,6 +279,12 @@ VALUES
     (7,  6,  6, 9, 3, '2026-09-22 14:45:00', 'Not to be published. The photograph shows people who have passed.', NULL),
     (8,  7,  2, 5, 2, '2026-10-09 10:00:00', 'Approved for study.', '2027-04-30 23:59:59'),
     (9,  7,  2, 5, 3, '2026-11-02 15:20:00', 'Approval withdrawn. The family has asked that the shield not be viewed until its origin is confirmed.', NULL),
-    (10, 10, 4, 7, 1, '2026-12-03 11:45:00', 'Need to consult with senior Elders before deciding.', NULL);
+    (10, 10, 4, 7, 1, '2026-12-03 11:45:00', 'Need to consult with senior Elders before deciding.', NULL),
+    (11, 11, 6, 9, 3, '2026-09-12 11:00:00', 'This bag is for women of the community only.', NULL),
+    (12, 11, 7, 10, 2, '2026-09-14 10:00:00', 'Fine with us, if Community F agrees.', '2027-03-31 23:59:59'),
+    (13, 12, 5, 8, 2, '2026-11-08 09:30:00', 'Approved for study in the library reading room.', '2027-05-31 23:59:59'),
+    (14, 12, 2, 5, 1, '2026-11-12 15:00:00', 'Waiting until we know how it left Country.', NULL),
+    (15, 13, 2, 5, 2, '2026-11-17 10:20:00', 'Approved. We''re happy to compare it with Community C.', NULL),
+    (16, 13, 5, 8, 2, '2026-11-19 13:00:00', 'Approved.', '2027-02-28 23:59:59');
 
 COMMIT;
